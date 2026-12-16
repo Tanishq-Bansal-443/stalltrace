@@ -1,73 +1,122 @@
 # StallTrace Kernel Research Notes
 
-This document records kernel interfaces, tracepoints, and functions relevant to StallTrace, strictly separating **verified facts** observed on the development machine from **hypotheses / unverified interfaces**.
+This document records kernel interfaces, tracepoints, and functions relevant to StallTrace on the target machine (`7.3.6-200.fc44.x86_64`), strictly separating **verified facts** observed via `scripts/check-env.sh` and `/proc/kallsyms` from **unverified interfaces** (`TODO: VERIFY AGAINST TARGET KERNEL`).
 
 ---
 
 ## 1. Environment Baseline (Verified)
 
-Observed via `scripts/check-env.sh` on **2026-12-16**:
+Observed on **2026-12-16**:
 - **Kernel:** `7.3.6-200.fc44.x86_64` (`x86_64`)
-- **BTF:** `/sys/kernel/btf/vmlinux` is present and readable (`7,030,257` bytes). Separate `/sys/kernel/btf/ext4` and `/sys/kernel/btf/jbd2` files are not present (likely built into `vmlinux` or modules not loaded; `ext4` is listed in `/proc/filesystems`).
-- **cgroup v2:** `/sys/fs/cgroup` is `cgroup2fs` with `io` controller enabled (`cpuset cpu io memory hugetlb pids rdma misc dmem`).
-- **Toolchain gaps:** `clang`, `llc`, `llvm-strip`, `bpftool`, and `libbpf` (`libbpf-devel` / `/usr/include/bpf/libbpf.h`) are **not** currently installed. `gcc` (16.2.1), `make` (4.4.1), `pkg-config` (2.5.1), and `/usr/include/linux/bpf.h` are present.
-- **Privileges:** Running unprivileged (`uid=1000`, `CapEff=0`, `NoNewPrivs=1`, `kernel.unprivileged_bpf_disabled=2`). `tracefs` (`/sys/kernel/tracing/events`, `/sys/kernel/debug/tracing/events`) and kernel config files are unreadable without elevated privileges.
+- **BTF:** `/sys/kernel/btf/vmlinux` is present and readable (`7,030,257` bytes).
+- **cgroup v2:** `/sys/fs/cgroup` is `cgroup2fs` with `io` controller enabled.
+- **ext4:** Listed in `/proc/filesystems` (no active `ext4` mounts in `/proc/mounts`).
+- **Access limitations:** `bpftool` is not installed; `tracefs` (`/sys/kernel/tracing/events`, `/sys/kernel/debug/tracing/events`) and kernel config files are unreadable as an unprivileged user (`uid=1000`).
 
 ---
 
-## 2. Verified Kernel Symbols (`/proc/kallsyms`)
+## 2. `ext4` `fsync` Path
 
-The following symbols were **directly observed** in `/proc/kallsyms` on `7.3.6-200.fc44.x86_64`.
+- **Verified in `/proc/kallsyms`:**
+  - `ext4_sync_file`
+  - `ext4_fc_commit`
+  - `__tracepoint_ext4_sync_file_enter`, `__tracepoint_ext4_sync_file_exit`, `__tracepoint_ext4_sync_fs`
+  - `__tracepoint_ext4_fc_commit_start`, `__tracepoint_ext4_fc_commit_stop`, `__tracepoint_ext4_fc_stats`
+- **TODO: VERIFY AGAINST TARGET KERNEL:**
+  - Exact parameter signatures and `fentry`/`fexit` attachability of `ext4_sync_file` and `ext4_fc_commit` in `/sys/kernel/btf/vmlinux` (requires `bpftool`).
+  - Field layouts of `ext4_sync_file_enter`, `ext4_sync_file_exit`, `ext4_fc_commit_start`, `ext4_fc_commit_stop` in `tracefs` / BTF.
+  - Syscall tracepoints (`syscalls/sys_enter_fsync`, `sys_exit_fsync`, `sys_enter_fdatasync`, `sys_exit_fdatasync`) — do not appear as `__tracepoint_*` symbols in `/proc/kallsyms`; require `tracefs` inspection with privileges.
 
-### Kernel Functions (Milestone 1–4 Candidates)
-| Symbol | Status in `/proc/kallsyms` | Notes |
+---
+
+## 3. JBD2 Transaction Lifecycle
+
+- **Verified in `/proc/kallsyms`:**
+  - `jbd2_complete_transaction`
+  - `jbd2_journal_commit_transaction`
+  - `__tracepoint_jbd2_start_commit`
+  - `__tracepoint_jbd2_commit_locking`
+  - `__tracepoint_jbd2_commit_flushing`
+  - `__tracepoint_jbd2_commit_logging`
+  - `__tracepoint_jbd2_end_commit`
+  - `__tracepoint_jbd2_run_stats`
+  - `__tracepoint_jbd2_handle_start`, `__tracepoint_jbd2_handle_stats`
+- **TODO: VERIFY AGAINST TARGET KERNEL:**
+  - Exact parameter signature and `fentry`/`fexit` attachability of `jbd2_complete_transaction` in `/sys/kernel/btf/vmlinux`.
+  - Exact return semantics of `jbd2_complete_transaction` (e.g., whether `0` vs. `1` indicates whether a wait/commit occurred vs. already committed).
+  - Tracepoint argument schemas for all `jbd2_*` tracepoints (device `dev_t`, transaction ID `tid`, stats fields).
+
+---
+
+## 4. Journal-Thread Inode Data Waits
+
+- **Verified in `/proc/kallsyms`:**
+  - `jbd2_journal_finish_inode_data_buffers` (`T`)
+  - `journal_finish_inode_data_buffers` (`t`)
+  - `ext4_journal_submit_inode_data_buffers` (`t`)
+  - `ext4_journal_finish_inode_data_buffers` (`t`)
+  - `__tracepoint_jbd2_submit_inode_data`
+  - `__tracepoint_jbd2_lock_buffer_stall`
+- **Not found in `/proc/kallsyms`:**
+  - `journal_submit_inode_data_buffers` (likely inlined into `jbd2_journal_commit_transaction` or refactored).
+- **TODO: VERIFY AGAINST TARGET KERNEL:**
+  - Whether `jbd2_journal_finish_inode_data_buffers` and `jbd2_submit_inode_data` are present in BTF `FUNC` / `btf_trace_*` and expose `struct jbd2_inode` / `struct inode` / `dev_t` / `ino`.
+  - Whether off-CPU stack sampling of the `jbd2` kernel thread is needed to capture waits not covered by those two hooks.
+
+---
+
+## 5. `cgroup` Writeback Ownership
+
+- **Verified:**
+  - Unified `cgroup v2` is active at `/sys/fs/cgroup` with the `io` controller enabled.
+  - `__tracepoint_writeback_single_inode`, `__tracepoint_writeback_wait`, `__tracepoint_writeback_dirty_folio` are present in `/proc/kallsyms`.
+- **TODO: VERIFY AGAINST TARGET KERNEL:**
+  - `CONFIG_CGROUP_WRITEBACK` status in kernel config.
+  - Exact struct fields on `struct inode` (`i_wb`), `struct bdi_writeback`, `struct folio`, and `struct bio` (`bi_blkg` / `bi_css`) in `/sys/kernel/btf/vmlinux`.
+
+---
+
+## 6. `blk-throttle` Internals
+
+- **Verified in `/proc/kallsyms`:**
+  - `__blk_throtl_bio` is present.
+  - `blk_throtl_bio` is **not** present as a symbol (wrapper likely inlined).
+  - `__tracepoint_block_rq_issue`, `__tracepoint_block_rq_complete`, `__tracepoint_block_rq_insert`, `__tracepoint_block_rq_requeue` are present.
+- **TODO: VERIFY AGAINST TARGET KERNEL:**
+  - `CONFIG_BLK_CGROUP` and `CONFIG_BLK_DEV_THROTTLING` status in kernel config.
+  - Exact `blk-throttle` queueing, timer/dispatch, and wait functions in kernel `7.3.6` BTF (e.g., `__blk_throtl_bio`, `blk_throtl_dispatch_work_fn`, `tg_may_dispatch`, etc.).
+
+---
+
+## 7. Relevant Tracepoints Summary
+
+| Category | Tracepoint | `/proc/kallsyms` | Schema (`tracefs` / BTF) |
+|---|---|---|---|
+| syscalls | `sys_enter_fsync`, `sys_exit_fsync`, `sys_enter_fdatasync`, `sys_exit_fdatasync` | N/A (syscall TPs) | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| ext4 | `ext4_sync_file_enter`, `ext4_sync_file_exit`, `ext4_fc_commit_start`, `ext4_fc_commit_stop` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| jbd2 | `jbd2_start_commit`, `jbd2_commit_locking`, `jbd2_commit_flushing`, `jbd2_commit_logging`, `jbd2_end_commit`, `jbd2_run_stats`, `jbd2_submit_inode_data`, `jbd2_lock_buffer_stall` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| writeback | `writeback_single_inode`, `writeback_wait`, `writeback_dirty_folio` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| block | `block_rq_issue`, `block_rq_complete`, `block_rq_insert`, `block_rq_requeue` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+
+---
+
+## 8. Relevant Kernel Functions Summary
+
+| Function | `/proc/kallsyms` | BTF `FUNC` & `fentry`/`fexit` |
 |---|---|---|
-| `ext4_sync_file` | Present | Milestone 1 entry/exit target |
-| `jbd2_complete_transaction` | Present | Milestone 1 transaction wait target |
-| `ext4_fc_commit` | Present | Milestone 1 Fast Commit target |
-| `jbd2_journal_commit_transaction` | Present | Milestone 2/3 commit thread loop |
-| `ext4_journal_submit_inode_data_buffers` | Present (`t`) | Local text symbol |
-| `ext4_journal_finish_inode_data_buffers` | Present (`t`) | Local text symbol |
-| `jbd2_journal_finish_inode_data_buffers` | Present (`T`) | Exported JBD2 function |
-| `journal_finish_inode_data_buffers` | Present (`t`) | Local text symbol |
-| `journal_submit_inode_data_buffers` | **Not found** | Likely inlined or renamed; see Unverified section |
-| `__blk_throtl_bio` | Present | Milestone 4 `blk-throttle` candidate |
-| `blk_throtl_bio` | **Not found** | Wrapper likely inlined into `__blk_throtl_bio` |
-
-### Tracepoint Symbols (`__tracepoint_*` in `/proc/kallsyms`)
-- **ext4 sync & fast commit:**
-  - `ext4/ext4_sync_file_enter`, `ext4/ext4_sync_file_exit`, `ext4/ext4_sync_fs`
-  - `ext4/ext4_fc_commit_start`, `ext4/ext4_fc_commit_stop`, `ext4/ext4_fc_stats`, `ext4/ext4_fc_lock_updates`
-- **JBD2 transaction lifecycle:**
-  - `jbd2/jbd2_start_commit`
-  - `jbd2/jbd2_commit_locking`
-  - `jbd2/jbd2_commit_flushing`
-  - `jbd2/jbd2_commit_logging`
-  - `jbd2/jbd2_end_commit`
-  - `jbd2/jbd2_run_stats`
-  - `jbd2/jbd2_submit_inode_data`
-  - `jbd2/jbd2_lock_buffer_stall`
-  - `jbd2/jbd2_handle_start`, `jbd2/jbd2_handle_stats`
-- **Writeback & Block:**
-  - `writeback/writeback_single_inode`, `writeback/writeback_wait`, `writeback/writeback_dirty_folio`
-  - `block/block_rq_issue`, `block/block_rq_complete`, `block/block_rq_insert`, `block/block_rq_requeue`
+| `ext4_sync_file` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| `jbd2_complete_transaction` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| `ext4_fc_commit` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| `jbd2_journal_commit_transaction` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| `jbd2_journal_finish_inode_data_buffers` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
+| `journal_submit_inode_data_buffers` | Not found | `TODO: VERIFY AGAINST TARGET KERNEL` (check inlining) |
+| `__blk_throtl_bio` | Present | `TODO: VERIFY AGAINST TARGET KERNEL` |
 
 ---
 
-## 3. Unverified Interfaces & Hypotheses (Require BTF / tracefs / Source Check)
+## 9. Kernel-Version Compatibility
 
-The following **cannot** be claimed as verified yet because `bpftool` is not installed and `tracefs` is unreadable without privileges:
-
-1. **Function Signatures & `fentry`/`fexit` Attachability:**
-   - Presence in `/proc/kallsyms` does not guarantee a function is in BTF `FUNC` records or attachable via `fentry`/`fexit` (e.g., static/inlined or no-btf-func).
-   - Must verify `ext4_sync_file`, `jbd2_complete_transaction`, `ext4_fc_commit`, and `__blk_throtl_bio` in `/sys/kernel/btf/vmlinux` using `bpftool btf dump`.
-2. **Tracepoint Argument Layouts (`format` files):**
-   - Exact field names and offsets for `jbd2_*`, `ext4_sync_file_*`, `ext4_fc_commit_*`, `block_rq_*`, and `writeback_*` must be read from `tracefs` or `BTF` (`btf_trace_*` typedefs).
-3. **Syscall Tracepoints:**
-   - `syscalls/sys_enter_fsync`, `syscalls/sys_exit_fsync`, `syscalls/sys_enter_fdatasync`, `syscalls/sys_exit_fdatasync` do not appear as `__tracepoint_*` symbols in `/proc/kallsyms` and must be verified via `tracefs` with privileges.
-4. **Kernel Configuration Flags:**
-   - `CONFIG_DEBUG_INFO_BTF`, `CONFIG_BLK_CGROUP`, `CONFIG_BLK_DEV_THROTTLING`, `CONFIG_CGROUP_WRITEBACK`, and `CONFIG_FUNCTION_TRACER` could not be read from `/proc/config.gz` or `/boot/config-*` unprivileged.
-5. **Inode Data-Wait Path (Milestone 3):**
-   - Hypothesis: `jbd2/jbd2_submit_inode_data` + `jbd2_journal_finish_inode_data_buffers` (or `ext4_journal_finish_inode_data_buffers`) cover the data-wait path even though `journal_submit_inode_data_buffers` is absent from `/proc/kallsyms`. Must be verified against kernel 7.3.6 source/BTF.
-6. **Cgroup Writeback & `blk-throttle` Path (Milestone 4):**
-   - Exact `blk-throttle` queueing/dispatch functions and `struct inode` / `struct folio` / `struct bio` cgroup fields must be verified in `vmlinux` BTF.
+- **Primary target:** `7.3.6-200.fc44.x86_64`.
+- **Compatibility policy:**
+  - Prefer stable tracepoints (`jbd2_*`, `ext4_sync_file_*`, `block_rq_*`) over internal function probes where they provide the needed fields.
+  - For internal functions (`jbd2_complete_transaction`, `ext4_fc_commit`, `__blk_throtl_bio`), do **not** assume CO-RE handles renames, inlining, or signature changes across kernel versions. Document the verified kernel version directly above every probe.

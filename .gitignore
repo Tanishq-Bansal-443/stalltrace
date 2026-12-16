@@ -7,6 +7,11 @@
 *.obj
 *.elf
 
+# eBPF / libbpf generated artifacts
+*.bpf.o
+*.skel.h
+vmlinux.h
+
 # Linker output
 *.ilk
 *.map
@@ -22,25 +27,29 @@
 *.la
 *.lo
 
-# Shared objects (inc. Windows DLLs)
+# Shared objects
 *.dll
 *.so
 *.so.*
 *.dylib
 
-# Executables
+# Executables and build output
 *.exe
 *.out
 *.app
 *.i*86
 *.x86_64
 *.hex
+build/*
+!build/.gitkeep
+stalltrace
 
 # Debug files
 *.dSYM/
 *.su
 *.idb
 *.pdb
+*.dwo
 
 # Kernel Module Compile Results
 *.mod*
@@ -51,5 +60,14 @@ Module.symvers
 Mkfile.old
 dkms.conf
 
-# debug information files
-*.dwo
+# Temporary and editor files
+*~
+*.tmp
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local environment files
+.env
+.env.local
