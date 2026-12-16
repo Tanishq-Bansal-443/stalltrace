@@ -120,3 +120,25 @@ Observed on **2026-12-16**:
 - **Compatibility policy:**
   - Prefer stable tracepoints (`jbd2_*`, `ext4_sync_file_*`, `block_rq_*`) over internal function probes where they provide the needed fields.
   - For internal functions (`jbd2_complete_transaction`, `ext4_fc_commit`, `__blk_throtl_bio`), do **not** assume CO-RE handles renames, inlining, or signature changes across kernel versions. Document the verified kernel version directly above every probe.
+
+---
+
+## 10. Milestone 1 Implementation Notes (`7.3.6-200.fc44.x86_64`)
+
+Verified in `/sys/kernel/btf/vmlinux` via `bpftool btf dump` during Milestone 1:
+- `ext4_sync_file(struct file *file, loff_t start, loff_t end, int datasync) -> int`
+- `ext4_fc_commit(journal_t *journal, tid_t commit_tid) -> int`
+- `jbd2_complete_transaction(journal_t *journal, tid_t tid) -> int`
+- `btf_trace_jbd2_{start_commit,commit_locking,commit_flushing,commit_logging,end_commit}(void *, journal_t *, transaction_t *)`
+- `btf_trace_jbd2_run_stats(void *, dev_t, tid_t, struct transaction_run_stats_s *)`
+- `btf_trace_ext4_sync_file_enter(void *, struct file *, int)` (verified BTF fallback for `fentry/ext4_sync_file`)
+- `btf_trace_ext4_sync_file_exit(void *, struct inode *, int)` (verified BTF fallback for `fexit/ext4_sync_file`)
+- `btf_trace_ext4_fc_commit_start(void *, struct super_block *, tid_t)` (verified BTF fallback for `fentry/ext4_fc_commit`)
+- `btf_trace_ext4_fc_commit_stop(void *, struct super_block *, int, int, tid_t)` (verified BTF fallback for `fexit/ext4_fc_commit`)
+- `journal_s` exposes both `j_dev` and `j_fs_dev` as `struct block_device *` (using `j_fs_dev->bd_dev` with fallback to `j_dev->bd_dev` matches `sb->s_dev`).
+- `ext4_inode_info` embeds `vfs_inode` (`struct inode`) along with `tid_t i_sync_tid` and `tid_t i_datasync_tid`.
+- `transaction_s` stores `t_handle_count` as `atomic_t` (`t_handle_count.counter`) and `t_synchronous_commit` as a 1-bit bitfield (`BPF_CORE_READ_BITFIELD_PROBED`).
+
+**Remaining unverified until privileged host run:**
+- Runtime `fentry`/`fexit` attachment of `ext4_sync_file` (which has `ext4_sync_file.cold` in `/proc/kallsyms`), `jbd2_complete_transaction`, `ext4_fc_commit`, and `tp_btf/jbd2_*` on `7.3.6-200.fc44.x86_64` (cannot be loaded inside unprivileged sandbox where `unprivileged_bpf_disabled=2`).
+- Empirical `jbd2_complete_transaction` return values (`0` vs `1`) and `ext4_fc_commit` behavior on an active `ext4` mount.

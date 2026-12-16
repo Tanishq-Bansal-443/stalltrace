@@ -47,6 +47,9 @@ if [ -r /proc/config.gz ]; then
 elif [ -r "/boot/config-${KREL}" ]; then
     CFG_SRC="/boot/config-${KREL}"
     CFG_CMD="cat /boot/config-${KREL}"
+elif [ -r "/lib/modules/${KREL}/config" ]; then
+    CFG_SRC="/lib/modules/${KREL}/config"
+    CFG_CMD="cat /lib/modules/${KREL}/config"
 elif [ -r "/lib/modules/${KREL}/build/.config" ]; then
     CFG_SRC="/lib/modules/${KREL}/build/.config"
     CFG_CMD="cat /lib/modules/${KREL}/build/.config"
@@ -90,7 +93,7 @@ printf '\n'
 
 # 3. Toolchain and libraries
 printf '%s\n' '--- 3. Toolchain & Libraries ---'
-for tool in clang llc llvm-strip bpftool gcc make pkg-config; do
+for tool in clang llc llvm-strip bpftool gcc make pkg-config git; do
     if command -v "$tool" >/dev/null 2>&1; then
         ver="$("$tool" --version 2>/dev/null | head -n1 || true)"
         ok "$tool: $(command -v "$tool") (${ver})"
