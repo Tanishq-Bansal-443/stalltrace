@@ -1,0 +1,747 @@
+================================================================================
+STALLTRACE — MILESTONE 2 FINAL HANDOFF & INDEPENDENT REVIEW DOCUMENT
+================================================================================
+Document date    : 2026-12-24
+Repository       : Tanishq-Bansal-443/stalltrace
+Workspace root   : /home/gojo/stalltrace
+Milestone 1      : COMPLETE AND FROZEN
+Milestone 2      : COMPLETE AND FROZEN
+Milestone 3      : NOT STARTED
+Purpose          : Self-contained plain-text handoff for independent review
+                   (no prior conversation context required).
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+Project title:
+  StallTrace — Causal root-cause tracing of ext4 fsync()/fdatasync() stalls
+  under cgroup v2 I/O throttling using eBPF.
+
+Research objective:
+  Build a diagnostic tool (C + libbpf + CO-RE eBPF, no dashboard/web UI) that
+  identifies and explains the kernel-level blocking chain behind a specific slow
+  ext4 fsync()/fdatasync() under competing cgroup v2 I/O throttling, strictly
+  distinguishing direct observations from correlated/inferred relationships and
+  never claiming proven causality from temporal overlap alone.
+
+Problem being investigated:
+  Two applications share an ext4 filesystem:
+  - Application A (cgroup A): latency-sensitive, repeatedly calls fsync().
+  - Application B (cgroup B): performs buffered writes with async writeback
+    (sync_file_range(SYNC_FILE_RANGE_WRITE)), throttled via cgroup v2 io.max.
+
+Core hypothesis:
+  Cgroup v2 I/O throttling of Application B's competing buffered writeback can
+  delay JBD2 journal transaction completion when B's inode participates in the
+  committing transaction, thereby increasing Application A's fsync() latency.
+
+Intended blocking chain:
+  App A ext4_sync_file()
+    -> jbd2_complete_transaction() waiting on txn (dev, tid)
+    -> journal_finish_inode_data_buffers(journal, commit_transaction)
+    -> ext4_journal_finish_inode_data_buffers(jinode) [inode B, wb_blkcg = CG_B]
+    -> ext4_io_submit() [bio_ptr, bio_seq, inode_dev, ino, wb_blkcg, bio_blkcg]
+    -> throtl_add_bio_tg() .. throtl_pop_queued() [tg_cgroup_id = CG_B -> parent -> root]
+    -> ext4_end_bio() [cleanup]
+
+Observation vs. proven causality:
+  StallTrace tags every claim using explicit evidence labels:
+    OBSERVED    - Directly captured by an eBPF probe/tracepoint with exact IDs.
+    CORRELATED  - Joined across probes using exact identifiers and valid
+                  temporal bounds / overlap checks.
+    INFERRED    - Derived from correlated observations under explicit assumptions.
+    AMBIGUOUS   - Temporally overlapping across >= 2 transactions where exact
+                  per-transaction BIO ownership is not directly observable.
+    UNKNOWN     - Missing link, unavailable source/data, or dropped event.
+
+  Crucially: temporal overlap between a throttled BIO and a JBD2 inode-data
+  wait interval is NOT direct proof that the specific BIO caused the wait.
+  Direct BIO-to-JBD2-transaction ownership has NOT been established.
+
+
+2. ENVIRONMENT AND REPRODUCIBILITY
+--------------------------------------------------------------------------------
+OS / distribution : Fedora release 44 (Forty Four)
+Running kernel    : 7.3.6-200.fc44.x86_64
+                    (#1 SMP PREEMPT_DYNAMIC Mon Nov 23 20:01:19 UTC 2026 x86_64)
+Compilers / tools :
+  - gcc           : gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+  - clang         : clang version 22.1.8 (Fedora 22.1.8-4.fc44)
+  - bpftool       : bpftool v7.6.0 (using libbpf v1.6)
+  - libbpf        : 1.6.3 (via pkg-config --modversion libbpf)
+  - mkfs.ext4     : mke2fs 1.47.3 (8-Jul-2025)
+
+Filesystem / block device (Stage 5 live run):
+  - Loopback image : 256 MiB ext4 image created per condition via truncate +
+                     mkfs.ext4 -F
+  - Block device   : /dev/loop2 (maj:min = 7:2, discovered dynamically)
+  - Mount option   : -o nodelalloc
+
+cgroup v2 configuration:
+  - Unified cgroup2 mounted at /sys/fs/cgroup
+  - Parent controllers observed     : cpu io memory pids
+  - Parent subtree_control enabled  : io memory
+    (Both +io and +memory are required for CONFIG_CGROUP_WRITEBACK so inode
+    i_wb ownership tracks the creating cgroup.)
+  - Temporary subtree created per run: /sys/fs/cgroup/stalltrace-m2-s5-$$
+    with child cgroups appA and appB.
+  - Both a.dat and b.dat are created INSIDE appA and appB respectively (never
+    in the parent shell) so initial inode->i_wb matches the intended cgroup.
+
+Experimental constraints:
+  - -o nodelalloc was required on this workload to observe App B's inode
+    (INO_B=14) in commit_transaction->t_inode_list. Under default delalloc,
+    delayed allocation deferred inode filing out of the tested write commits.
+  - App B uses buffered writes (256 KiB chunks, 8 MiB total) + async
+    sync_file_range(SYNC_FILE_RANGE_WRITE), sleep 0.05s between chunks, and
+    final WAIT_BEFORE|WRITE|WAIT_AFTER. No O_DIRECT and no B fsync()/sync().
+  - App A performs 4 KiB write + fsync() with 0.35s sleep between iterations,
+    timed with Python time.monotonic_ns().
+  - Kernel header mismatch note: /usr/src/kernels/7.3.6-200.fc44.x86_64 is NOT
+    installed on this host. Only /usr/src/kernels/7.3.10-200.fc44.x86_64 is
+    installed (see Section 5).
+
+
+3. MILESTONE 1 — IMPLEMENTATION AND VALIDATION (COMPLETE AND FROZEN)
+--------------------------------------------------------------------------------
+Objective:
+  Reliably associate ext4 fsync()/fdatasync() calls with their JBD2
+  transaction waits, lifecycle phases, and Fast Commit outcomes, including
+  1-to-many concurrent waiter fan-out.
+
+Source files:
+  - src/common/events.h
+  - src/bpf/fsync_jbd2.bpf.c
+  - src/userspace/correlator.h
+  - src/userspace/correlator.c
+  - src/userspace/main.c
+  - tests/test_correlator.c
+  - tests/fsync_bench.c
+  - scripts/stage-b-m1.sh
+  - scripts/stage-b-no-fc.sh
+
+BPF probes (12 programs total in src/bpf/fsync_jbd2.bpf.c):
+  1. fentry/ext4_sync_file & fexit/ext4_sync_file
+     Captures caller (pid, tid, comm), cgroup_id (bpf_get_current_cgroup_id()),
+     (dev, ino), datasync flag, i_sync_tid and i_datasync_tid snapshots via
+     container_of(inode, struct ext4_inode_info, vfs_inode), start/end ns, ret.
+  2. fentry/jbd2_complete_transaction & fexit/jbd2_complete_transaction
+     Captures (dev, txn_id), j_commit_sequence at entry and exit (to detect
+     already-committed vs waited), wait duration, ret.
+  3. fentry/ext4_fc_commit & fexit/ext4_fc_commit
+     Captures Fast Commit path (dev, commit_tid), duration, nblks, reason,
+     fc_flags, ret.
+  4. tp_btf/jbd2_start_commit
+  5. tp_btf/jbd2_commit_locking
+  6. tp_btf/jbd2_commit_flushing
+  7. tp_btf/jbd2_commit_logging
+  8. tp_btf/jbd2_end_commit
+     Captures JBD2 commit lifecycle phases for (dev, t_tid), t_state,
+     t_handle_count, t_nr_buffers, t_synchronous_commit, t_need_data_flush.
+  9. tp_btf/jbd2_run_stats
+     Captures transaction_run_stats_s (jiffies) and block/handle counts.
+
+BPF maps (M1):
+  - rb              : BPF_MAP_TYPE_RINGBUF (1 MiB)
+  - active_fsync    : BPF_MAP_TYPE_HASH (16384, key u64 pid_tgid)
+  - active_txn_wait : BPF_MAP_TYPE_HASH (16384, key u64 pid_tgid)
+  - active_fc       : BPF_MAP_TYPE_HASH (16384, key u64 pid_tgid)
+  - .bss dropped_events : atomic ring-buffer reserve failure counter.
+
+Userspace correlation (src/userspace/correlator.c):
+  - Thread-context nesting: matches jbd2_complete_transaction and ext4_fc_commit
+    to enclosing ext4_sync_file by (pid, tid) and [start_ns, end_ns].
+  - Primary transaction join: groups concurrent fsync() waiters under
+    (dev, txn_id) with epoch tracking for tid_t wraparound/reuse.
+  - Wraparound-safe comparison: tid_geq(a, b) := (int32_t)(a - b) >= 0.
+  - Mutually exclusive fsync outcome classification:
+      FSYNC_OUTCOME_TXN_WAIT
+      FSYNC_OUTCOME_FAST_COMMIT
+      FSYNC_OUTCOME_FC_FALLBACK
+      FSYNC_OUTCOME_FC_NOOP
+      FSYNC_OUTCOME_FC_FAILED
+      FSYNC_OUTCOME_FC_INCOMPLETE
+      FSYNC_OUTCOME_ALREADY_COMMITTED
+      FSYNC_OUTCOME_NO_WAIT
+      FSYNC_OUTCOME_AMBIGUOUS (nested wait_matches > 1 or fc_matches > 1)
+  - Unattached waits/FCs are explicitly reported via flush_unmatched_pending().
+
+Known non-critical M1 observations (from docs/milestone-1-validation.md):
+  - Fixed table caps: MAX_PENDING_WAITS = MAX_TRANSACTIONS = MAX_STANDALONE = 4096
+    with no eviction (drop with warning when full).
+  - ext4_sync_file.cold exists in /proc/kallsyms on 7.3.6; in Stage A host load
+    testing fentry/fexit attached cleanly without fallback.
+  - ALREADY_COMMITTED edge case if lifecycle start/end is incomplete.
+
+Validation status:
+  - Stage A (host load & attach, sudo ./build/stalltrace -d 2): PASSED (12/12
+    BPF programs loaded and linked; recorded in docs/milestone-1-validation.md).
+  - M1 Stage B scripts exist: scripts/stage-b-m1.sh (with -O fast_commit) and
+    scripts/stage-b-no-fc.sh (without fast_commit).
+  - M1 Stage B Fast Commit enabled/disabled runtime behavior is NOT backed by
+    saved logs in this repository -> NOT VERIFIED from disk artifacts.
+  - M1 unit tests (./build/test_correlator): PASSED.
+  - M1 build (zero warnings under -Wall -Wextra -Werror): PASSED.
+  - M1 was NOT modified during M2 cleanup or freeze.
+
+
+4. MILESTONE 2 — IMPLEMENTATION DETAILS
+--------------------------------------------------------------------------------
+Source files:
+  - src/common/events_m2.h      (event IDs 100..103, disjoint from M1 IDs 1..5)
+  - src/bpf/m2_causality.bpf.c  (Stages 1-3 BPF instrumentation)
+  - src/userspace/correlator_m2.h
+  - src/userspace/correlator_m2.c
+  - src/userspace/main_m2.c     (loads BOTH M1 and M2 skeletons & ring buffers)
+  - tests/test_correlator_m2.c
+  - tests/test_stage5_parser.py
+  - scripts/stage3-m2-throtl.sh
+  - scripts/stage5-m2-final.sh
+
+BPF maps (M2, src/bpf/m2_causality.bpf.c):
+  - rb_m2                  : BPF_MAP_TYPE_RINGBUF (2 MiB)
+  - active_jbd2_finish_txn : BPF_MAP_TYPE_HASH (4096, key u64 pid_tgid,
+                             value struct m2_txn_stack, max nest 4)
+  - active_ext4_finish_inode : BPF_MAP_TYPE_HASH (4096, key u64 pid_tgid,
+                             value struct m2_inode_stack, max nest 4)
+  - bio_inode_map          : BPF_MAP_TYPE_HASH (32768, key u64 bio_ptr,
+                             value struct m2_bio_meta)
+  - active_throtl_bio      : BPF_MAP_TYPE_HASH (32768, key u64 bio_ptr,
+                             value struct m2_throtl_inflight)
+  - .bss m2_counters       : struct st_m2_counters (drop/error/diag counters)
+  - .bss m2_bio_seq        : monotonic u64 sequence generator for BIO reuse
+                             disambiguation.
+
+Stage 1 — JBD2 transaction-to-inode correlation:
+  - Probes:
+      fentry/fexit journal_finish_inode_data_buffers(journal_t *, transaction_t *)
+      fentry/fexit ext4_journal_finish_inode_data_buffers(struct jbd2_inode *)
+  - Event ST_M2_EVENT_JBD2_TXN_FINISH (100):
+      dev (journal->j_fs_dev->bd_dev, fallback j_dev), txn_id (t_tid),
+      start_ns, end_ns, duration_ns, ret, nest_depth, flags
+      (HAS_FINISH_CB, INODE_LIST_EMPTY, INODE_LIST_TRUNC, LIST_READ_ERR,
+      REACHED_LIST_HEAD), inodes_traversed (bounded scan cap ST_M2_MAX_INODE_SCAN=16),
+      raw_flags_count, raw_i_flags[4].
+  - Event ST_M2_EVENT_JBD2_INODE_FINISH (101):
+      fs_dev, txn_id (from active txn stack), inode_dev (i_sb->s_dev),
+      jinode_tid (i_transaction->t_tid if non-NULL), ino (i_ino),
+      wb_blkcg_id (i_wb->blkcg_css->cgroup->kn->id),
+      wb_memcg_id (i_wb->memcg_css->cgroup->kn->id),
+      task_cgroup_id (bpf_get_current_cgroup_id()),
+      start_ns, end_ns, duration_ns,
+      raw_i_flags (jinode->i_flags),
+      dirty_start_page (jinode->i_dirty_start_page),
+      dirty_end_page (jinode->i_dirty_end_page),
+      nest_depth, flags (MISSING_CTX, MISSING_INODE, HAS_WB_BLKCG, HAS_WB_MEMCG,
+      CTX_OVERFLOW, DEV_MISMATCH, TID_MISMATCH).
+  - Validity rule: link.valid_ctx = false if any of MISSING_CTX, MISSING_INODE,
+    CTX_OVERFLOW, DEV_MISMATCH, TID_MISMATCH is set.
+
+Stage 2 — ext4 BIO-to-inode mapping:
+  - Probe: fentry/ext4_io_submit(struct ext4_io_submit *io)
+  - Reads io->io_bio (null counted as informational bio_null), io->io_end->inode,
+    inode->i_ino, inode->i_sb->s_dev, inode->i_wb->{blkcg_css,memcg_css},
+    bio->bi_bdev->bd_dev, bio->bi_iter.{bi_sector,bi_size},
+    bio->bi_blkg->blkcg->css.cgroup->kn->id.
+  - Assigns monotonic bio_seq (__sync_fetch_and_add(&m2_bio_seq, 1) + 1).
+  - If bio_ptr already exists in bio_inode_map: records prev_bio_seq, sets
+    ST_M2_BIO_FLAG_OVERWRITE, increments bio_map_overwrite, and invalidates any
+    stale entry in active_throtl_bio by emitting ST_M2_THROTL_OUTCOME_STALE_REUSE.
+  - Event ST_M2_EVENT_BIO_INODE (102): bio_ptr, bio_seq, prev_bio_seq, bio_dev,
+    inode_dev, bi_sector, bi_size, ino, wb_blkcg_id, wb_memcg_id, bio_blkcg_id,
+    submit_ns, flags.
+  - Scope limit: only buffered-writeback BIOs submitted via ext4_io_submit()
+    are covered; direct I/O, metadata/journal I/O, and split/cloned child BIOs
+    on stacked devices are outside this probe.
+
+Stage 3 — blk-throttle lifecycle instrumentation:
+  - Probes:
+      fentry/throtl_add_bio_tg(struct bio *, struct throtl_qnode *, struct throtl_grp *)
+      fexit/throtl_pop_queued(struct throtl_service_queue *, struct throtl_grp **, bool rw, struct bio *ret)
+      fentry/ext4_end_bio(struct bio *)
+      fentry/blk_throtl_cancel_bios(struct gendisk *)
+  - Key invariants:
+    * sq->parent_sq != NULL filter in throtl_pop_queued() separates throttle-group
+      (TG) pops from top-level service-queue pops (counted in throtl_top_level_pops).
+    * Hierarchical re-enqueue: if bio_ptr is already in active_throtl_bio AND both
+      entries carry matching non-zero bio_seq, emits ST_M2_THROTL_OUTCOME_REENQUEUE
+      before recording the new entry. Otherwise emits ST_M2_THROTL_OUTCOME_STALE_REUSE.
+    * Completion cleanup: fentry/ext4_end_bio closes any still-queued interval as
+      ST_M2_THROTL_OUTCOME_COMPLETE and deletes both active_throtl_bio and
+      bio_inode_map entries (counting cleaned bio_inode_map entries in
+      m2_counters.throtl_stale_cleaned).
+    * Disk cancel: fentry/blk_throtl_cancel_bios emits ST_M2_THROTL_OUTCOME_CANCEL_DISK.
+  - Event ST_M2_EVENT_THROTL_INTERVAL (103): outcome (1..5), dev, bio_ptr,
+    bio_seq, tg_ptr, tg_cgroup_id (tg->pd.blkg->blkcg->css.cgroup->kn->id),
+    bi_sector, bi_size, entry_ns, exit_ns, duration_ns, flags.
+  - Kernel dev_t decoding: userspace correlator_m2_format_dev() explicitly decodes
+    (dev >> 20) : (dev & ((1U << 20) - 1)), avoiding glibc major()/minor() mismatch.
+
+Stage 4 — End-to-end correlation and reconciliation:
+  - Implemented in src/userspace/correlator_m2.c (see Section 7 for exact rules).
+  - Replaces overstated COMPLETE_CROSS_CGROUP / COMPLETE_SAME_CGROUP labels with:
+      INCOMPLETE_NO_INODES
+      PARTIAL_MISSING_LINKS
+      NO_THROTTLE_OBSERVED
+      CORRELATED_SAME_CGROUP
+      CORRELATED_CROSS_CGROUP
+      AMBIGUOUS_OVERLAP
+  - Computes run-wide struct m2_reconciliation covering unique BIO submits and
+    unique queue throttle intervals (POP_TG + REENQUEUE).
+  - Prints explicit [OBSERVED], [CORRELATED], [INFERRED], [AMBIGUOUS], [UNKNOWN]
+    evidence tags.
+
+Stage 5 — Controlled experimental validation:
+  - Script: scripts/stage5-m2-final.sh
+  - Runs 4 conditions sequentially on fresh loopback ext4 (-o nodelalloc) images
+    and fresh cgroup v2 subtrees:
+      baseline       : no io.max, App A (20 fsyncs) + App B (8 MiB writeback)
+      throttled      : appB wbps=524288, App A (20 fsyncs) + App B (8 MiB writeback)
+      throttled_idle : appB wbps=524288, App B idle (negative control), App A (20 fsyncs)
+      dynamic_remove : starts appB wbps=524288 + App B writeback; removes io.max
+                       (wbps=max) after 6s; App A runs 30 fsyncs.
+  - Safe EXIT trap stops tracer/workers, unmounts, detaches loop device, removes
+    temporary cgroups and temp directory.
+
+
+5. KERNEL-LEVEL TECHNICAL FINDINGS
+--------------------------------------------------------------------------------
+Running kernel BTF verified (/sys/kernel/btf/vmlinux on 7.3.6-200.fc44.x86_64):
+  - FUNC 'journal_finish_inode_data_buffers' linkage=static
+    proto: int (journal_t *journal, transaction_t *commit_transaction)
+  - FUNC 'ext4_journal_finish_inode_data_buffers' linkage=static
+    proto: int (struct jbd2_inode *jinode)
+  - FUNC 'filemap_fdatawait_range' / '__filemap_fdatawait_range'
+    proto: (struct address_space *mapping, loff_t start_byte, loff_t end_byte)
+  - FUNC 'folio_wait_writeback'
+    proto: void (struct folio *folio)
+  - FUNC 'ext4_io_submit' linkage=static
+    proto: void (struct ext4_io_submit *io)
+  - FUNC 'throtl_add_bio_tg'
+    proto: void (struct bio *bio, struct throtl_qnode *qn, struct throtl_grp *tg)
+  - FUNC 'throtl_pop_queued'
+    proto: struct bio *(struct throtl_service_queue *sq, struct throtl_grp **tg_to_put, bool rw)
+  - FUNC 'ext4_end_bio' linkage=static
+    proto: void (struct bio *bio)
+  - FUNC 'blk_throtl_cancel_bios'
+    proto: void (struct gendisk *disk)
+  - STRUCT 'jbd2_inode' size=64 vlen=7:
+      i_transaction      (offset 0 bits)
+      i_next_transaction (offset 64 bits)
+      i_list             (offset 128 bits)
+      i_vfs_inode        (offset 256 bits)
+      i_flags            (offset 320 bits)
+      i_dirty_start_page (offset 384 bits)
+      i_dirty_end_page   (offset 448 bits)
+
+Key runtime behavior verified on 7.3.6-200.fc44.x86_64:
+  - ext4_journal_finish_inode_data_buffers() duration captures the blocking
+    wait time on that inode (e.g., throttled tid=2 ino=14: 945.830 ms;
+    tid=3 ino=14: 12152.551 ms; tid=4 ino=14: 2495.319 ms; while App A ino=13
+    is 0.005 ms).
+  - Hierarchical throttle queue behavior: each throttled BIO traverses all 3
+    cgroup levels sequentially (leaf appB -> parent stalltrace-m2-s5-* -> root
+    cgroup 1), producing 3 distinct POP_TG intervals per BIO (32 BIOs x 3 = 96).
+    The leaf group holds the long throttle delay (e.g., 507.953 ms); parent and
+    root pass-through intervals are microseconds (e.g., 0.007 ms, 0.002 ms).
+  - ext4_end_bio() cleanup: verified exact 1:1 cleanup with ext4_io_submit()
+    on loopback ext4 (stale_cleaned == bio_submits in every Stage 5 condition:
+    54/54 baseline, 54/54 throttled, 21/21 throttled_idle, 63/63 dynamic_remove).
+    Earlier tp_btf/block_bio_complete cleaned 0 entries on loop0 and was replaced.
+
+jbd2_inode.i_flags and dirty-page range verification:
+  - SOURCE VERSION NOTE: /usr/src/kernels/7.3.6-200.fc44.x86_64 is NOT installed
+    on this host. Definitions below were verified from the installed header:
+      /usr/src/kernels/7.3.10-200.fc44.x86_64/include/linux/jbd2.h
+    Running 7.3.6 BTF confirms identical struct jbd2_inode field names/offsets.
+    Flags remain emitted raw by BPF (no hardcoded bit assumptions in BPF code).
+  - Flag bit definitions (jbd2.h lines 375-388):
+      __JI_COMMIT_RUNNING = 0 -> JI_COMMIT_RUNNING = (1 << 0) = 0x1
+        "Commit of the inode data in progress. We use this flag to protect us
+         from concurrent deletion of inode."
+      __JI_WRITE_DATA     = 1 -> JI_WRITE_DATA     = (1 << 1) = 0x2
+        "Write allocated dirty buffers in this inode before commit"
+      __JI_WAIT_DATA      = 2 -> JI_WAIT_DATA      = (1 << 2) = 0x4
+        "Wait for outstanding data writes for this inode before commit"
+    Observed raw values:
+      0x6 = JI_WRITE_DATA | JI_WAIT_DATA (in t_inode_list before commit running)
+      0x7 = JI_COMMIT_RUNNING | JI_WRITE_DATA | JI_WAIT_DATA (on entry to
+            ext4_journal_finish_inode_data_buffers)
+  - Dirty-page range fields (jbd2.h lines 429-467):
+      pgoff_t i_dirty_start_page : inclusive start in PAGE_SIZE units.
+      pgoff_t i_dirty_end_page   : exclusive end in PAGE_SIZE units.
+      Range is empty if i_dirty_start_page >= i_dirty_end_page.
+      jbd2_jinode_get_dirty_range() converts to inclusive byte range:
+        *start = (loff_t)start_page << PAGE_SHIFT;
+        *end   = ((loff_t)end_page << PAGE_SHIFT) - 1;
+    Observed live values in throttled run:
+      tid=2 ino=13 (App A): pages=[0,1]     dur=0.005ms
+      tid=2 ino=14 (App B): pages=[0,128]   dur=945.830ms
+      tid=3 ino=13 (App A): pages=[1,2]     dur=0.005ms
+      tid=3 ino=14 (App B): pages=[0,1728]  dur=12152.551ms
+      tid=4 ino=14 (App B): pages=[0,2048]  dur=2495.319ms
+      tid=5 ino=13 (App A): pages=[2,3]     dur=0.005ms
+  - NOT VERIFIED: The .c implementation body of ext4_journal_finish_inode_data_buffers()
+    and journal_finish_inode_data_buffers() in Fedora 7.3.6 kernel source is not
+    installed on this host.
+
+
+6. FINAL STAGE 5 EXPERIMENTAL RESULTS (LIVE RUN ON 7.3.6-200.fc44.x86_64)
+--------------------------------------------------------------------------------
+Evidence location  : results/milestone-2-final/ (archived from /tmp/stalltrace-m2-s5/)
+Earlier run archive: results/milestone-2/ (pre-reconciliation raw logs preserved)
+Percentile method  : Nearest-rank index rounding down to an observed sample:
+                     vals[((len(vals) - 1) * p) // 100]
+
+Common integrity counters across ALL FOUR conditions:
+  - Dropped events (BPF)        : 0
+  - Unknown M2 events           : 0
+  - BPF inode errors            : missing_ctx=0 missing_inode=0 ctx_overflow=0
+                                  cb_overflow=0 map_fail=0 orphan_exit=0
+  - BPF txn ctx errors          : overflow=0 map_fail=0 orphan_exit=0
+  - Stage 1 gaps                : missing_ctx=0 missing_inode=0 dev_mismatch=0
+                                  tid_mismatch=0 ctx_overflow=0
+  - Stage 2 gaps / BPF bio err  : missing_inode=0 overwrite=0 map_fail=0
+  - Stage 3 error counters      : reenqueue=0 complete_bypass=0 cancel_disk=0
+                                  stale_reuse=0 unmapped_bio=0 pop_unmatched=0
+                                  stale_on_submit=0 stale_on_enqueue=0 map_fail=0
+  - List truncation / read_err  : trunc=0 read_err=0
+
+--- Condition A: baseline (no io.max, App B active) ---
+  CG_A_ID=37026, CG_B_ID=37046, INO_A=13, INO_B=14
+  appB io.stat (after) : 7:2 rbytes=7168 wbytes=8388608 rios=7 wios=34 dbytes=0 dios=0
+  App A fsync latency  : n=20 min=0.496ms p50=1.390ms p95=1.773ms max=1.841ms
+  Stage 1              : txn_finishes=20 inode_finishes=26 valid_links=26 (traversed=26)
+  Stage 2              : bio_submits=54 (stale_cleaned=54)
+  Stage 3              : pop_tg=0 enqueues=0 enq_mapped=0 top_level_pops=0
+  INO_B=14 BIO attrib  : {(37046, 37046): 34} (100% match to CG_B_ID)
+  INO_B=14 tg_cg hist  : {}
+  BIO reconciliation   : total=54 = unique_txn(0) + shared_ambig(0) + unassigned(54)
+  Throtl reconciliation: total=0  = unique_txn(0) + shared_ambig(0) + unassigned(0)
+  Chain summary        : correlated_cross_cg=0 correlated_same_cg=0
+                         ambiguous_overlap=0 no_throtl=0 partial=20 no_inodes=0
+
+--- Condition B: throttled (appB wbps=524288, App B active) ---
+  CG_A_ID=37176, CG_B_ID=37196, INO_A=13, INO_B=14
+  appB io.max          : 7:2 rbps=max wbps=524288 riops=max wiops=max
+  appB io.stat (after) : 7:2 rbytes=7168 wbytes=8388608 rios=7 wios=34 dbytes=0 dios=0
+  App A fsync latency  : n=20 min=0.842ms p50=1.635ms p95=2146.126ms max=12154.124ms
+  Stage 1              : txn_finishes=21 inode_finishes=23 valid_links=23 (traversed=23)
+  Stage 2              : bio_submits=54 (stale_cleaned=54)
+  Stage 3              : pop_tg=96 enqueues=96 enq_mapped=96 top_level_pops=32
+  Stage 3 queue wait   : n=96 min=0.001ms p50=0.008ms p95=12181.643ms max=14421.327ms
+  INO_B=14 BIO attrib  : {(37196, 37196): 34} (100% match to CG_B_ID)
+  INO_B=14 tg_cg hist  : {37196: 32, 37118: 32, 1: 32} (verified == raw [M2_THROTL])
+  BIO reconciliation   : total=54 = unique_txn(14) + shared_ambig(18) + unassigned(22)
+  Throtl reconciliation: total=96 = unique_txn(68) + shared_ambig(18) + unassigned(10)
+  Chain summary        : correlated_cross_cg=0 correlated_same_cg=0
+                         ambiguous_overlap=2 no_throtl=0 partial=18 no_inodes=0
+  Per-transaction AMBIGUOUS_OVERLAP details:
+    * Txn (dev=7:2, tid=2, epoch=0):
+        waiters=1 waiter_cg=37176 valid_inodes=2 invalid_inodes=0 missing_wait_bounds=0
+        matched_bios=20 (unique=2 shared=18) rejected_before=3 rejected_after=31
+        overlap_intervals=24 (unique=6 shared=18) non_overlap=36 complete_bypass=0
+        overlap_sum=9847.075ms overlap_max=945.415ms
+        full_throtl_sum=95445.090ms full_throtl_max=9035.774ms
+        throtl_ino=14 throtl_cg=37196
+    * Txn (dev=7:2, tid=3, epoch=0):
+        waiters=1 waiter_cg=37176 valid_inodes=2 invalid_inodes=0 missing_wait_bounds=0
+        matched_bios=30 (unique=12 shared=18) rejected_before=6 rejected_after=18
+        overlap_intervals=80 (unique=62 shared=18) non_overlap=10 complete_bypass=0
+        overlap_sum=213893.750ms overlap_max=12151.962ms
+        full_throtl_sum=237447.720ms full_throtl_max=14421.327ms
+        throtl_ino=14 throtl_cg=37196
+
+--- Condition C: throttled_idle (appB wbps=524288, App B idle control) ---
+  CG_A_ID=37326, CG_B_ID=37346, INO_A=13, INO_B=14
+  appB io.max          : 7:2 rbps=max wbps=524288 riops=max wiops=max
+  appB io.stat (after) : 7:2 (empty)
+  App A fsync latency  : n=20 min=0.730ms p50=1.209ms p95=1.409ms max=1.487ms
+  Stage 1              : txn_finishes=20 inode_finishes=20 valid_links=20 (traversed=20)
+  Stage 2              : bio_submits=21 (stale_cleaned=21)
+  Stage 3              : pop_tg=0 enqueues=0 enq_mapped=0 top_level_pops=0
+  INO_B=14 BIO attrib  : {}
+  INO_B=14 tg_cg hist  : {}
+  BIO reconciliation   : total=21 = unique_txn(0) + shared_ambig(0) + unassigned(21)
+  Throtl reconciliation: total=0  = unique_txn(0) + shared_ambig(0) + unassigned(0)
+  Chain summary        : correlated_cross_cg=0 correlated_same_cg=0
+                         ambiguous_overlap=0 no_throtl=0 partial=20 no_inodes=0
+
+--- Condition D: dynamic_remove (wbps=524288 -> max after 6s, App B active) ---
+  CG_A_ID=37476, CG_B_ID=37496, INO_A=13, INO_B=14
+  Intervention monotonic_ns : 17006791588272
+  appB io.max (initial)     : 7:2 rbps=max wbps=524288 riops=max wiops=max
+  appB io.max (after)       : (empty / removed)
+  appB io.stat (after)      : 7:2 rbytes=0 wbytes=8388608 rios=0 wios=33 dbytes=0 dios=0
+  App A fsync latency (all) : n=30 min=0.911ms p50=1.401ms p95=2.115ms max=4634.533ms
+    Before remove (n=2)     : observed values = [951.653ms, 4634.533ms]
+                              (p50/p95 not reported for n=2; rounding-down
+                               formula equals min=951.653ms)
+    After  remove (n=28)    : min=0.911ms p50=1.345ms p95=1.784ms max=2.115ms
+  Stage 1                   : txn_finishes=30 inode_finishes=33 valid_links=33 (traversed=33)
+  Stage 2                   : bio_submits=63 (stale_cleaned=63)
+  Stage 3                   : pop_tg=96 enqueues=96 enq_mapped=96 top_level_pops=32
+  Stage 3 queue wait        : n=96 min=0.002ms p50=0.021ms p95=5168.429ms max=5426.215ms
+  INO_B=14 BIO attrib       : {(37496, 37496): 33} (100% match to CG_B_ID)
+  INO_B=14 tg_cg hist       : {37496: 32, 37418: 32, 1: 32} (verified == raw [M2_THROTL])
+  BIO reconciliation        : total=63 = unique_txn(14) + shared_ambig(18) + unassigned(31)
+  Throtl reconciliation     : total=96 = unique_txn(78) + shared_ambig(18) + unassigned(0)
+  Chain summary             : correlated_cross_cg=0 correlated_same_cg=0
+                              ambiguous_overlap=2 no_throtl=0 partial=28 no_inodes=0
+  Per-transaction AMBIGUOUS_OVERLAP details:
+    * Txn (dev=7:2, tid=2, epoch=0):
+        waiters=1 waiter_cg=37476 valid_inodes=2 invalid_inodes=0 missing_wait_bounds=0
+        matched_bios=20 (unique=2 shared=18) rejected_before=2 rejected_after=41
+        overlap_intervals=24 (unique=6 shared=18) non_overlap=36 complete_bypass=0
+        overlap_sum=9857.834ms overlap_max=950.282ms
+        full_throtl_sum=77223.751ms full_throtl_max=5426.215ms
+        throtl_ino=14 throtl_cg=37496
+    * Txn (dev=7:2, tid=3, epoch=0):
+        waiters=1 waiter_cg=37476 valid_inodes=2 invalid_inodes=0 missing_wait_bounds=0
+        matched_bios=30 (unique=12 shared=18) rejected_before=5 rejected_after=28
+        overlap_intervals=90 (unique=72 shared=18) non_overlap=0 complete_bypass=0
+        overlap_sum=115873.129ms overlap_max=4629.488ms
+        full_throtl_sum=131912.759ms full_throtl_max=5426.215ms
+        throtl_ino=14 throtl_cg=37496
+
+Note on summed durations:
+  overlap_sum and full_throtl_sum sum across parallel BIOs and hierarchical
+  cgroup levels. They are NOT wall-clock stall durations.
+
+
+7. CORRELATOR CORRECTNESS AND REGRESSION TESTING
+--------------------------------------------------------------------------------
+Historical bug that was audited and fixed prior to M2 freeze:
+  The original correlator_m2_summarize_txn() only checked submit_ns > il->end_ns
+  with no lower temporal bound, no throttle wait-overlap check, no within-txn
+  deduplication, no cross-txn sharing detection, and no run-wide reconciliation.
+  It caused historical completed BIOs to accumulate into later transactions and
+  emitted overstated COMPLETE_CROSS_CGROUP labels.
+
+Corrected semantics in src/userspace/correlator_m2.c:
+  1. Valid wait bounds: requires il->start_ns > 0 && il->end_ns >= il->start_ns.
+  2. Exact identity: (inode_dev, ino) for Stage 2; exact (bio_seq, bio_ptr) with
+     bio_seq != 0 for Stage 3.
+  3. Wait-interval overlap for POP_TG / REENQUEUE:
+       te->entry_ns <= il->end_ns && te->exit_ns >= il->start_ns
+     Clamped overlap duration = min(te->exit_ns, il->end_ns) - max(te->entry_ns, il->start_ns).
+  4. Temporal BIO classification relative to il:
+       submit_ns > il->end_ns                                -> AFTER_WAIT (rejected)
+       il->start_ns <= submit_ns <= il->end_ns               -> DURING_WAIT (matched)
+       submit_ns < il->start_ns && overlapping throttle      -> INFLIGHT_OVERLAP (matched)
+       submit_ns < il->start_ns && no overlapping throttle   -> BEFORE_WAIT (rejected)
+  5. Within-transaction deduplication: per-transaction visited masks prevent
+     double-counting if an inode repeats in a transaction's inode link list,
+     while preserving distinct sequential hierarchical intervals.
+  6. Cross-transaction reconciliation (correlator_m2_reconcile()):
+       total = unique_txn + shared_ambiguous + unassigned
+     for both unique BIO submissions and unique queue throttle intervals.
+     Any transaction with >= 1 shared overlapping BIO/interval is labeled
+     AMBIGUOUS_OVERLAP (never proven unique ownership).
+  7. Special outcomes: STALE_REUSE and CANCEL_DISK are excluded from queue-wait
+     sums; COMPLETE (bypassed pop) is counted separately in complete_bypass.
+
+Regression test suite (tests/test_correlator_m2.c — all PASSING):
+  - Existing Stage 1-4 tests + bio reuse stale throttle vs re-enqueue +
+    unmapped throttle exclusion.
+  - Test A (test_regression_a_cross_txn_inode_reuse): BIO/interval ending in
+    txn 2 is rejected as before-wait in txn 3.
+  - Test B (test_regression_b_temporal_boundaries): verifies before-wait
+    (rejected), in-flight overlapping (matched), during-wait (matched), and
+    after-wait (rejected), plus exact clamped overlap sum (11900 ns).
+  - Test C (test_regression_c_shared_ambiguous_bio): BIO spanning txn 2 and
+    txn 3 is classified bio_shared_ambiguous=1, throtl_shared_ambiguous=1.
+  - Test D (test_regression_d_interval_uniqueness): duplicate inode links in
+    one txn preserve 3 distinct hierarchical intervals without doubling to 6.
+  - Test E (test_regression_e_run_wide_reconciliation): verifies exact
+    reconciliation invariant across unique, shared, unassigned, missing-inode,
+    and CANCEL_DISK events (4 = 1 + 1 + 2 for both BIOs and intervals).
+
+Stage 5 parser regression fix (scripts/stage5-m2-final.sh + tests/test_stage5_parser.py):
+  - Bug: greedy regex .*seq=(\d+) matched prev_seq=0 instead of seq=<N>,
+    causing INO_B=14 matched [M2_THROTL] tg_cg counts: {} to print empty.
+  - Fix: replaced with word-bounded \bseq=(\d+) (and \bino=, \bwb_blkcg=, \btg_cg=).
+  - Test: python3 tests/test_stage5_parser.py -> PASSED (extracts seq=3, ignores
+    prev_seq=0, counts all 3 hierarchical tg_cg IDs {37196: 1, 37118: 1, 1: 1}).
+
+
+8. SCIENTIFIC INTERPRETATION
+--------------------------------------------------------------------------------
+Directly observed facts [OBSERVED]:
+  - Under baseline (no io.max, App B active), App A fsync() max was 1.841 ms.
+  - Under throttled (appB wbps=524288, App B active), App A fsync() p95 was
+    2146.126 ms and max was 12154.124 ms; 96 TG throttle intervals occurred
+    across appB/parent/root (max 14421.327 ms).
+  - Under throttled_idle (appB wbps=524288, App B idle), App A fsync() max was
+    1.487 ms with 0 throttle intervals.
+  - Under dynamic_remove, App A fsync() dropped from [951.653, 4634.533] ms
+    before removal (n=2) to p50=1.345 ms, p95=1.784 ms, max=2.115 ms after (n=28).
+  - In throttled and dynamic_remove, ext4_journal_finish_inode_data_buffers()
+    on App B's inode (INO_B=14, wb_blkcg=CG_B_ID) blocked for 945.830 ms (tid=2)
+    and 12152.551 ms (tid=3) in throttled; 950.852 ms (tid=2) and 4633.633 ms
+    (tid=3) in dynamic_remove; while App A's inode (INO_A=13) took ~0.005 ms.
+  - 100% of observed INO_B writeback BIOs carried wb_blkcg == bio_blkcg == CG_B_ID.
+
+Correlated evidence [CORRELATED]:
+  - INO_B throttle intervals overlap tid=2 and tid=3 inode-data wait intervals
+    with exact (inode_dev, ino) and (bio_seq, bio_ptr) identity.
+  - Run-wide reconciliation balances identically (96 = 68 + 18 + 10 in throttled;
+    96 = 78 + 18 + 0 in dynamic_remove).
+
+Supported inferences [INFERRED]:
+  - For this tested Fedora 7.3.6 loopback ext4 (-o nodelalloc) workload,
+    throttling App B's writeback is strongly consistent with the observed stalls
+    in App A's fsync() via shared JBD2 commit waits on App B's inode.
+
+Ambiguous relationships [AMBIGUOUS]:
+  - 18 BIOs and 18 throttle intervals overlap BOTH tid=2 and tid=3 wait windows.
+  - Per-transaction BIO ownership for tid=2 and tid=3 is NOT uniquely resolved.
+
+Unproven causal claims (DO NOT ASSERT):
+  - Direct BIO-to-JBD2-transaction ownership has NOT been established (struct bio
+    carries no t_tid tag).
+  - StallTrace does NOT claim that a specific individual BIO definitively caused
+    a specific transaction's wait.
+  - Results do NOT establish universal ext4 behavior across other kernels,
+    mount options (e.g., delalloc), or physical storage devices.
+
+
+9. KNOWN LIMITATIONS
+--------------------------------------------------------------------------------
+  1. Single tested host and kernel (Fedora 44, 7.3.6-200.fc44.x86_64).
+  2. Loopback ext4 (/dev/loop2, 7:2) with -o nodelalloc; default delalloc,
+     device mapper, RAID, LUKS, NVMe, and HDD have not been validated.
+  3. dynamic_remove pre-intervention sample size is n=2 because the first two
+     stalled fsync() calls spanned the 6-second removal mark.
+  4. Shared BIO/throttle-interval ambiguity across overlapping transactions
+     (AMBIGUOUS_OVERLAP on tid=2 and tid=3).
+  5. Kernel header version mismatch: jbd2.h was verified from installed
+     7.3.10-200.fc44.x86_64 (7.3.6 header package not installed locally).
+  6. No direct BIO-to-JBD2-transaction ownership (no t_tid on struct bio).
+  7. Inherited-commit stalls are NOT attributed: in throttled.log, the second-
+     slowest fsync() (2145.661ms, p95=2146.126ms) awaited tid=5 (seq_in=3,
+     seq_out=5), which committed in 0.807ms (ino=13 wait 0.005ms) only after
+     tid=4 (ino=14 only, 2495.319ms, waiters=0) completed. Because the correlator
+     skips transactions with num_waiters == 0, tid=5 is reported as
+     PARTIAL_MISSING_LINKS and tid=4's 10 tail throttle intervals are unassigned.
+  8. Unassigned pre-wait BIOs in unthrottled runs (baseline: 54/54,
+     throttled_idle: 21/21) because without throttle intervals or completion
+     timestamps, in-flight overlap during [il->start_ns, il->end_ns] cannot be
+     proven.
+  9. Earlier results/milestone-2/ archive predates the correlator reconciliation
+     and jbd2_inode metadata update; final reconciled evidence is now archived
+     in-repo under results/milestone-2-final/.
+ 10. ext4_io_submit() only observes buffered writeback (not direct I/O,
+     metadata/journal I/O, or stacked-device child BIOs).
+ 11. M1 userspace tables are capped at 4096 entries without eviction.
+ 12. M1 Stage B Fast Commit enabled/disabled runtime behavior is not backed by
+     saved logs in this repository.
+
+
+10. BUILD, TESTS, AND REPRODUCTION
+--------------------------------------------------------------------------------
+Prerequisites:
+  - Linux host with /sys/kernel/btf/vmlinux, ext4, unified cgroup v2 with both
+    io and memory controllers enabled.
+  - Toolchain: clang, gcc, make, bpftool, pkg-config, libbpf headers, libelf,
+    zlib, python3, util-linux (losetup, lsblk, mount).
+  - sudo privileges are required ONLY for loading eBPF programs and running
+    Stage 5 loopback/cgroup experiments.
+
+Build, unit tests, parser regression, and syntax check (unprivileged):
+  make clean
+  make build
+  make test
+  python3 tests/test_stage5_parser.py
+  bash -n scripts/stage5-m2-final.sh
+
+Stage 5 live experiment (privileged host):
+  sudo ./scripts/stage5-m2-final.sh
+  (Writes to /tmp/stalltrace-m2-s5/ by default; override with OUT_DIR=...)
+  Optional env overrides: WBPS_LIMIT, B_WRITE_MB, A_ITERS, D_A_ITERS,
+                          D_REMOVE_AFTER, ST_DURATION.
+
+
+11. REPOSITORY FILE INVENTORY
+--------------------------------------------------------------------------------
+Top-level:
+  AGENTS.md                         Persistent engineering rules & roadmap
+  LICENSE                           Repository license
+  Makefile                          Build & test rules (M1 + M2 + vmlinux.h)
+  README.md                         Project overview, results, limitations
+  MILESTONE_2_FINAL_HANDOFF.txt     This handoff document
+
+Source (src/):
+  src/common/events.h               Frozen M1 event structs (IDs 1..5)
+  src/common/events_m2.h            M2 event structs & counters (IDs 100..103)
+  src/bpf/fsync_jbd2.bpf.c          Frozen M1 eBPF probes (12 programs)
+  src/bpf/m2_causality.bpf.c        M2 Stages 1-3 eBPF probes & maps
+  src/userspace/correlator.h        Frozen M1 correlator header
+  src/userspace/correlator.c        Frozen M1 userspace correlation engine
+  src/userspace/main.c              Frozen M1 loader & ring-buffer loop
+  src/userspace/correlator_m2.h     M2 correlator, summary & reconciliation API
+  src/userspace/correlator_m2.c     M2 correlator & end-to-end reporting
+  src/userspace/main_m2.c           Combined M1+M2 loader & dual ringbuf loop
+
+Tests (tests/):
+  tests/fsync_bench.c               M1 controlled fsync/fdatasync benchmark
+  tests/test_correlator.c           M1 unit tests
+  tests/test_correlator_m2.c        M2 unit tests (Stages 1-4 + Regression A-E)
+  tests/test_stage5_parser.py       Stage 5 regex regression test (seq vs prev_seq)
+
+Scripts (scripts/):
+  scripts/check-env.sh              Read-only environment preflight script
+  scripts/stage-b-m1.sh             M1 Stage B script (Fast Commit enabled)
+  scripts/stage-b-no-fc.sh          M1 Stage B script (Fast Commit disabled)
+  scripts/stage3-m2-throtl.sh       M2 Stage 3 throttle probe validation script
+  scripts/stage5-m2-final.sh        M2 Stage 5 final 4-condition experiment script
+
+Docs (docs/):
+  docs/architecture.md              Design overview
+  docs/development.md               Development workflow
+  docs/environment-audit.md         Initial environment audit
+  docs/experiments.md               Experiment design notes
+  docs/milestone-1-validation.md    M1 code review & Stage A validation report
+  docs/research-notes.md            Kernel instrumentation notes
+
+Saved evidence:
+  results/milestone-2/              Earlier pre-reconciliation Stage 5 logs/CSVs
+    baseline.log, baseline-a-lat.csv
+    throttled.log, throttled-a-lat.csv
+    throttled_idle.log, throttled_idle-a-lat.csv
+    dynamic_remove.log, dynamic_remove-a-lat.csv
+    dynamic_remove-intervention-ns.txt, README.md
+  /tmp/stalltrace-m2-s5/            Final live reconciled Stage 5 run (host /tmp)
+    baseline.{log,a-lat.csv,b.pid,ino-a.txt,ino-b.txt}
+    throttled.{log,a-lat.csv,b.pid,ino-a.txt,ino-b.txt}
+    throttled_idle.{log,a-lat.csv,b.pid,ino-a.txt,ino-b.txt}
+    dynamic_remove.{log,a-lat.csv,b.pid,ino-a.txt,ino-b.txt,intervention-ns.txt}
+
+
+12. FINAL MILESTONE STATUS
+--------------------------------------------------------------------------------
+  Milestone 1 : COMPLETE AND FROZEN
+  Milestone 2 : COMPLETE AND FROZEN
+  Milestone 3 : NOT STARTED
+
+Why Milestone 2 is complete and frozen:
+  - Stages 1-4 instrumentation, correlation, deduplication, and run-wide
+    reconciliation are implemented and compile cleanly with -Wall -Wextra -Werror.
+  - All M1 unit tests, M2 Stage 1-4 tests, Regression Tests A-E, and the Stage 5
+    parser regression test pass.
+  - Live Stage 5 validation on Fedora 7.3.6-200.fc44.x86_64 completed across all
+    four controlled conditions with 0 dropped events, 0 unknown events, 0 map
+    failures, 0 overwrites, and exact reconciliation balance.
+  - Reporting honestly distinguishes observed, correlated, inferred, ambiguous,
+    and unknown evidence without overstating causality or BIO ownership.
+
+Open future research areas (not started or planned in this task):
+  - Multi-kernel and physical-device (NVMe/HDD/dm/LUKS) validation.
+  - Behavior under default ext4 delalloc.
+  - Larger pre-intervention sample sizes for dynamic io.max removal.
+  - Investigating whether kernel-level completion timestamps or additional
+    writeback attribution can reduce unassigned/ambiguous classifications.
+
+================================================================================
+END OF MILESTONE 2 FINAL HANDOFF
+================================================================================

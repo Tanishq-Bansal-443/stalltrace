@@ -286,12 +286,14 @@ static void test_stage4_end_to_end_cross_cgroup_and_missing_links(void)
 
 	assert(m1.num_txns == 1);
 	assert(correlator_m2_summarize_txn(&m2, &m1.txns[0], &sum) == 0);
-	assert(sum.status == M2_CHAIN_COMPLETE_CROSS_CGROUP);
+	assert(sum.status == M2_CHAIN_CORRELATED_CROSS_CGROUP);
 	assert(sum.num_valid_inodes == 1);
 	assert(sum.num_matched_bios == 1);
 	assert(sum.num_throtl_intervals == 2);
 	assert(sum.total_throtl_ns == 30000); /* 10000 + 20000, wrong_seq excluded */
+	assert(sum.total_overlap_ns == 30000);
 	assert(sum.max_throtl_ns == 20000);
+	assert(sum.has_wait_overlap == true);
 	assert(sum.cross_cgroup_inode == true);
 	assert(sum.cross_cgroup_throtl == true);
 
@@ -420,7 +422,7 @@ static void test_bio_reuse_stale_throttle_vs_reenqueue_and_dev_fmt(void)
 	assert(m2.throtl_pop_tg == 1);
 
 	assert(correlator_m2_summarize_txn(&m2, &m1.txns[0], &sum) == 0);
-	assert(sum.status == M2_CHAIN_COMPLETE_CROSS_CGROUP);
+	assert(sum.status == M2_CHAIN_CORRELATED_CROSS_CGROUP);
 	assert(sum.num_throtl_intervals == 2);
 	assert(sum.total_throtl_ns == 5000); /* 2000 + 3000; stale 36900 excluded */
 
@@ -493,6 +495,382 @@ static void test_stage3_unmapped_and_unrelated_throtl_not_linked(void)
 	correlator_free(&m1);
 }
 
+static void add_m1_txn(struct correlator *m1, uint32_t dev, uint32_t tid,
+		       uint64_t cg, uint64_t start_ns, uint64_t end_ns)
+{
+	struct st_jbd2_phase_event p_start = {
+		.type = ST_EVENT_JBD2_PHASE, .phase = ST_JBD2_START_COMMIT,
+		.dev = dev, .txn_id = tid, .ts_ns = start_ns,
+	};
+	struct st_jbd2_phase_event p_end = {
+		.type = ST_EVENT_JBD2_PHASE, .phase = ST_JBD2_END_COMMIT,
+		.dev = dev, .txn_id = tid, .ts_ns = end_ns,
+	};
+	struct st_txn_wait_event tw = {
+		.type = ST_EVENT_TXN_WAIT, .pid = tid, .tid = tid,
+		.dev = dev, .txn_id = tid, .start_ns = start_ns + 1, .end_ns = end_ns - 1,
+		.duration_ns = end_ns - start_ns - 2,
+		.j_commit_seq_entry = tid - 1, .j_commit_seq_exit = tid,
+	};
+	struct st_fsync_event fs = {
+		.type = ST_EVENT_FSYNC, .pid = tid, .tid = tid, .dev = dev,
+		.cgroup_id = cg, .ino = 10, .start_ns = start_ns, .end_ns = end_ns, .comm = "appA",
+	};
+	assert(correlator_handle_event(m1, &p_start, sizeof(p_start)) == 0);
+	assert(correlator_handle_event(m1, &tw, sizeof(tw)) == 0);
+	assert(correlator_handle_event(m1, &p_end, sizeof(p_end)) == 0);
+	assert(correlator_handle_event(m1, &fs, sizeof(fs)) == 0);
+}
+
+/*
+ * Test A — Cross-transaction inode reuse.
+ * Same inode appears in txn 2 and txn 3. A BIO + throttle interval that finished
+ * during txn 2 must NOT be counted as belonging to txn 3.
+ */
+static void test_regression_a_cross_txn_inode_reuse(void)
+{
+	struct correlator m1 = {};
+	struct correlator_m2 m2 = {};
+	struct m2_txn_chain_summary s2, s3;
+	struct m2_reconciliation rec;
+	uint32_t dev = (7U << 20) | 2U;
+
+	add_m1_txn(&m1, dev, 2, 1001, 1000, 10000);
+	add_m1_txn(&m1, dev, 3, 1001, 20000, 30000);
+
+	struct st_m2_inode_finish_event il2 = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 2,
+		.inode_dev = dev, .jinode_tid = 2, .ino = 14, .wb_blkcg_id = 2002,
+		.start_ns = 1500, .end_ns = 9500, .duration_ns = 8000,
+		.flags = ST_M2_INODE_FLAG_HAS_WB_BLKCG,
+	};
+	struct st_m2_inode_finish_event il3 = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 3,
+		.inode_dev = dev, .jinode_tid = 3, .ino = 14, .wb_blkcg_id = 2002,
+		.start_ns = 20500, .end_ns = 29500, .duration_ns = 9000,
+		.flags = ST_M2_INODE_FLAG_HAS_WB_BLKCG,
+	};
+	struct st_m2_bio_inode_event bio_t2 = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xaaa1ULL, .bio_seq = 1,
+		.bio_dev = dev, .inode_dev = dev, .ino = 14, .wb_blkcg_id = 2002,
+		.submit_ns = 2000, .flags = ST_M2_BIO_FLAG_HAS_WB_BLKCG,
+	};
+	struct st_m2_throtl_event th_t2 = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xaaa1ULL, .bio_seq = 1, .tg_cgroup_id = 2002,
+		.entry_ns = 2100, .exit_ns = 9000, .duration_ns = 6900,
+		.flags = ST_M2_THROTL_FLAG_HAS_TG_CG | ST_M2_THROTL_FLAG_HAS_BIO_META,
+	};
+
+	assert(correlator_m2_handle_event(&m2, &il2, sizeof(il2)) == 0);
+	assert(correlator_m2_handle_event(&m2, &il3, sizeof(il3)) == 0);
+	assert(correlator_m2_handle_event(&m2, &bio_t2, sizeof(bio_t2)) == 0);
+	assert(correlator_m2_handle_event(&m2, &th_t2, sizeof(th_t2)) == 0);
+
+	assert(correlator_m2_summarize_txn(&m2, &m1.txns[0], &s2) == 0);
+	assert(correlator_m2_summarize_txn(&m2, &m1.txns[1], &s3) == 0);
+
+	assert(s2.num_matched_bios == 1);
+	assert(s2.num_throtl_intervals == 1);
+	assert(s2.status == M2_CHAIN_CORRELATED_CROSS_CGROUP);
+
+	assert(s3.num_matched_bios == 0);
+	assert(s3.num_throtl_intervals == 0);
+	assert(s3.num_bio_before_wait == 1);
+	assert(s3.status == M2_CHAIN_PARTIAL_MISSING_LINKS);
+
+	assert(correlator_m2_reconcile(&m2, &m1, &rec) == 0);
+	assert(rec.total_bio_submits == 1 && rec.bio_unique_txn == 1 && rec.bio_shared_ambiguous == 0);
+	assert(rec.total_throtl_intervals == 1 && rec.throtl_unique_txn == 1 && rec.throtl_shared_ambiguous == 0);
+
+	correlator_m2_free(&m2);
+	correlator_free(&m1);
+}
+
+/*
+ * Test B — Temporal boundary classification.
+ * Verify before-wait (completed), pre-wait (in-flight overlapping), during-wait,
+ * and after-wait BIOs.
+ */
+static void test_regression_b_temporal_boundaries(void)
+{
+	struct correlator m1 = {};
+	struct correlator_m2 m2 = {};
+	struct m2_txn_chain_summary sum;
+	uint32_t dev = (7U << 20) | 2U;
+
+	add_m1_txn(&m1, dev, 10, 1001, 10000, 30000);
+	struct st_m2_inode_finish_event il = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 10,
+		.inode_dev = dev, .jinode_tid = 10, .ino = 42, .wb_blkcg_id = 2002,
+		.start_ns = 15000, .end_ns = 25000, .duration_ns = 10000,
+		.flags = ST_M2_INODE_FLAG_HAS_WB_BLKCG,
+	};
+	/* 1. Submitted before wait, throttle ended before wait -> REJECTED before */
+	struct st_m2_bio_inode_event b_before = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xb001ULL, .bio_seq = 1,
+		.bio_dev = dev, .inode_dev = dev, .ino = 42, .submit_ns = 5000,
+	};
+	struct st_m2_throtl_event t_before = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xb001ULL, .bio_seq = 1, .tg_cgroup_id = 2002,
+		.entry_ns = 5100, .exit_ns = 12000, .duration_ns = 6900,
+	};
+	/* 2. Submitted before wait, throttle overlaps wait -> MATCHED (in-flight) */
+	struct st_m2_bio_inode_event b_inflight = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xb002ULL, .bio_seq = 2,
+		.bio_dev = dev, .inode_dev = dev, .ino = 42, .submit_ns = 14000,
+	};
+	struct st_m2_throtl_event t_inflight = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xb002ULL, .bio_seq = 2, .tg_cgroup_id = 2002,
+		.entry_ns = 14100, .exit_ns = 20000, .duration_ns = 5900,
+	};
+	/* 3. Submitted during wait, throttle overlaps wait -> MATCHED */
+	struct st_m2_bio_inode_event b_during = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xb003ULL, .bio_seq = 3,
+		.bio_dev = dev, .inode_dev = dev, .ino = 42, .submit_ns = 18000,
+	};
+	struct st_m2_throtl_event t_during = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xb003ULL, .bio_seq = 3, .tg_cgroup_id = 2002,
+		.entry_ns = 18100, .exit_ns = 27000, .duration_ns = 8900,
+	};
+	/* 4. Submitted after wait -> REJECTED after */
+	struct st_m2_bio_inode_event b_after = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xb004ULL, .bio_seq = 4,
+		.bio_dev = dev, .inode_dev = dev, .ino = 42, .submit_ns = 26000,
+	};
+
+	assert(correlator_m2_handle_event(&m2, &il, sizeof(il)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b_before, sizeof(b_before)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_before, sizeof(t_before)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b_inflight, sizeof(b_inflight)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_inflight, sizeof(t_inflight)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b_during, sizeof(b_during)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_during, sizeof(t_during)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b_after, sizeof(b_after)) == 0);
+
+	assert(correlator_m2_summarize_txn(&m2, &m1.txns[0], &sum) == 0);
+	assert(sum.num_matched_bios == 2); /* inflight + during */
+	assert(sum.num_bio_before_wait == 1);
+	assert(sum.num_bio_after_wait == 1);
+	assert(sum.num_throtl_intervals == 2);
+	/* Clamped overlap: [15000, 20000]=5000 + [18100, 25000]=6900 = 11900 */
+	assert(sum.total_overlap_ns == 11900);
+	assert(sum.total_throtl_ns == 5900 + 8900);
+
+	correlator_m2_free(&m2);
+	correlator_free(&m1);
+}
+
+/*
+ * Test C — Shared/ambiguous BIO spanning two transaction waits.
+ */
+static void test_regression_c_shared_ambiguous_bio(void)
+{
+	struct correlator m1 = {};
+	struct correlator_m2 m2 = {};
+	struct m2_reconciliation rec;
+	uint32_t dev = (7U << 20) | 2U;
+
+	add_m1_txn(&m1, dev, 2, 1001, 1000, 10000);
+	add_m1_txn(&m1, dev, 3, 1001, 12000, 25000);
+
+	struct st_m2_inode_finish_event il2 = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 2,
+		.inode_dev = dev, .jinode_tid = 2, .ino = 14, .wb_blkcg_id = 2002,
+		.start_ns = 1500, .end_ns = 9500, .duration_ns = 8000,
+	};
+	struct st_m2_inode_finish_event il3 = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 3,
+		.inode_dev = dev, .jinode_tid = 3, .ino = 14, .wb_blkcg_id = 2002,
+		.start_ns = 12500, .end_ns = 24500, .duration_ns = 12000,
+	};
+	/* Single BIO overlapping both txn 2 and txn 3 wait intervals */
+	struct st_m2_bio_inode_event b_shared = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xc001ULL, .bio_seq = 5,
+		.bio_dev = dev, .inode_dev = dev, .ino = 14, .submit_ns = 3000,
+	};
+	struct st_m2_throtl_event t_shared = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xc001ULL, .bio_seq = 5, .tg_cgroup_id = 2002,
+		.entry_ns = 3100, .exit_ns = 18000, .duration_ns = 14900,
+	};
+
+	assert(correlator_m2_handle_event(&m2, &il2, sizeof(il2)) == 0);
+	assert(correlator_m2_handle_event(&m2, &il3, sizeof(il3)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b_shared, sizeof(b_shared)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_shared, sizeof(t_shared)) == 0);
+
+	assert(correlator_m2_reconcile(&m2, &m1, &rec) == 0);
+	assert(rec.total_bio_submits == 1);
+	assert(rec.bio_unique_txn == 0);
+	assert(rec.bio_shared_ambiguous == 1);
+	assert(rec.bio_unassigned == 0);
+	assert(rec.total_throtl_intervals == 1);
+	assert(rec.throtl_unique_txn == 0);
+	assert(rec.throtl_shared_ambiguous == 1);
+	assert(rec.throtl_unassigned == 0);
+
+	correlator_m2_free(&m2);
+	correlator_free(&m1);
+}
+
+/*
+ * Test D — Throttle interval uniqueness.
+ * Preserve distinct sequential hierarchical intervals (appB -> parent -> root),
+ * but never duplicate an interval when the same inode appears twice in one txn.
+ */
+static void test_regression_d_interval_uniqueness(void)
+{
+	struct correlator m1 = {};
+	struct correlator_m2 m2 = {};
+	struct m2_txn_chain_summary sum;
+	uint32_t dev = (7U << 20) | 2U;
+
+	add_m1_txn(&m1, dev, 7, 1001, 1000, 20000);
+	/* Duplicate inode link records for ino=14 in the same txn */
+	struct st_m2_inode_finish_event il_a = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 7,
+		.inode_dev = dev, .jinode_tid = 7, .ino = 14, .wb_blkcg_id = 2002,
+		.start_ns = 2000, .end_ns = 18000, .duration_ns = 16000,
+	};
+	struct st_m2_inode_finish_event il_b = il_a;
+	struct st_m2_bio_inode_event bio = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xd001ULL, .bio_seq = 9,
+		.bio_dev = dev, .inode_dev = dev, .ino = 14, .submit_ns = 3000,
+	};
+	struct st_m2_throtl_event t_leaf = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xd001ULL, .bio_seq = 9, .tg_cgroup_id = 2002,
+		.entry_ns = 3100, .exit_ns = 8100, .duration_ns = 5000,
+	};
+	struct st_m2_throtl_event t_parent = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xd001ULL, .bio_seq = 9, .tg_cgroup_id = 2000,
+		.entry_ns = 8100, .exit_ns = 8150, .duration_ns = 50,
+	};
+	struct st_m2_throtl_event t_root = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xd001ULL, .bio_seq = 9, .tg_cgroup_id = 1,
+		.entry_ns = 8150, .exit_ns = 8160, .duration_ns = 10,
+	};
+
+	assert(correlator_m2_handle_event(&m2, &il_a, sizeof(il_a)) == 0);
+	assert(correlator_m2_handle_event(&m2, &il_b, sizeof(il_b)) == 0);
+	assert(correlator_m2_handle_event(&m2, &bio, sizeof(bio)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_leaf, sizeof(t_leaf)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_parent, sizeof(t_parent)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_root, sizeof(t_root)) == 0);
+
+	assert(correlator_m2_summarize_txn(&m2, &m1.txns[0], &sum) == 0);
+	assert(sum.num_matched_bios == 1);      /* NOT 2 */
+	assert(sum.num_throtl_intervals == 3);  /* NOT 6; preserves leaf+parent+root */
+	assert(sum.total_throtl_ns == 5060);
+	assert(sum.total_overlap_ns == 5060);
+
+	correlator_m2_free(&m2);
+	correlator_free(&m1);
+}
+
+/*
+ * Test E — Run-wide reconciliation invariant across unique, shared, unassigned,
+ * missing-inode, and non-queue throttle events.
+ */
+static void test_regression_e_run_wide_reconciliation(void)
+{
+	struct correlator m1 = {};
+	struct correlator_m2 m2 = {};
+	struct m2_reconciliation rec;
+	uint32_t dev = (7U << 20) | 2U;
+
+	add_m1_txn(&m1, dev, 2, 1001, 1000, 10000);
+	add_m1_txn(&m1, dev, 3, 1001, 12000, 25000);
+
+	struct st_m2_inode_finish_event il2 = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 2,
+		.inode_dev = dev, .jinode_tid = 2, .ino = 14, .start_ns = 1500, .end_ns = 9500,
+	};
+	struct st_m2_inode_finish_event il3 = {
+		.type = ST_M2_EVENT_JBD2_INODE_FINISH, .fs_dev = dev, .txn_id = 3,
+		.inode_dev = dev, .jinode_tid = 3, .ino = 14, .start_ns = 12500, .end_ns = 24500,
+	};
+	/* Unique to txn 2 */
+	struct st_m2_bio_inode_event b1 = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xe001ULL, .bio_seq = 1,
+		.bio_dev = dev, .inode_dev = dev, .ino = 14, .submit_ns = 2000,
+	};
+	struct st_m2_throtl_event t1 = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xe001ULL, .bio_seq = 1, .entry_ns = 2100, .exit_ns = 8000, .duration_ns = 5900,
+	};
+	/* Shared between txn 2 and txn 3 */
+	struct st_m2_bio_inode_event b2 = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xe002ULL, .bio_seq = 2,
+		.bio_dev = dev, .inode_dev = dev, .ino = 14, .submit_ns = 4000,
+	};
+	struct st_m2_throtl_event t2 = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xe002ULL, .bio_seq = 2, .entry_ns = 4100, .exit_ns = 16000, .duration_ns = 11900,
+	};
+	/* Unassigned (after all waits) */
+	struct st_m2_bio_inode_event b3 = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xe003ULL, .bio_seq = 3,
+		.bio_dev = dev, .inode_dev = dev, .ino = 14, .submit_ns = 40000,
+	};
+	struct st_m2_throtl_event t3 = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xe003ULL, .bio_seq = 3, .entry_ns = 40100, .exit_ns = 45000, .duration_ns = 4900,
+	};
+	/* Missing inode BIO */
+	struct st_m2_bio_inode_event b4 = {
+		.type = ST_M2_EVENT_BIO_INODE, .bio_ptr = 0xe004ULL, .bio_seq = 4,
+		.flags = ST_M2_BIO_FLAG_MISSING_INODE, .submit_ns = 5000,
+	};
+	/* Unmapped throttle interval */
+	struct st_m2_throtl_event t4 = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_POP_TG,
+		.dev = dev, .bio_ptr = 0xe099ULL, .bio_seq = 0, .entry_ns = 5000, .exit_ns = 6000, .duration_ns = 1000,
+	};
+	/* Non-queue event (excluded from total_throtl_intervals) */
+	struct st_m2_throtl_event t_cancel = {
+		.type = ST_M2_EVENT_THROTL_INTERVAL, .outcome = ST_M2_THROTL_OUTCOME_CANCEL_DISK,
+		.dev = dev, .exit_ns = 50000,
+	};
+
+	assert(correlator_m2_handle_event(&m2, &il2, sizeof(il2)) == 0);
+	assert(correlator_m2_handle_event(&m2, &il3, sizeof(il3)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b1, sizeof(b1)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t1, sizeof(t1)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b2, sizeof(b2)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t2, sizeof(t2)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b3, sizeof(b3)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t3, sizeof(t3)) == 0);
+	assert(correlator_m2_handle_event(&m2, &b4, sizeof(b4)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t4, sizeof(t4)) == 0);
+	assert(correlator_m2_handle_event(&m2, &t_cancel, sizeof(t_cancel)) == 0);
+
+	assert(correlator_m2_reconcile(&m2, &m1, &rec) == 0);
+	assert(rec.total_bio_submits == 4);
+	assert(rec.bio_missing_inode == 1);
+	assert(rec.bio_unique_txn == 1);
+	assert(rec.bio_shared_ambiguous == 1);
+	assert(rec.bio_unassigned == 2); /* b3 + b4 */
+	assert(rec.total_bio_submits ==
+	       rec.bio_unique_txn + rec.bio_shared_ambiguous + rec.bio_unassigned);
+
+	assert(rec.total_throtl_intervals == 4);
+	assert(rec.throtl_unique_txn == 1);
+	assert(rec.throtl_shared_ambiguous == 1);
+	assert(rec.throtl_unassigned == 2); /* t3 + t4 */
+	assert(rec.total_throtl_intervals ==
+	       rec.throtl_unique_txn + rec.throtl_shared_ambiguous + rec.throtl_unassigned);
+
+	correlator_m2_free(&m2);
+	correlator_free(&m1);
+}
+
 int main(void)
 {
 	test_stage1_valid_link_and_cgroup_distinction();
@@ -503,6 +881,11 @@ int main(void)
 	test_stage1_bounded_list_diagnostics();
 	test_bio_reuse_stale_throttle_vs_reenqueue_and_dev_fmt();
 	test_stage3_unmapped_and_unrelated_throtl_not_linked();
-	printf("All Milestone 2 correlator unit tests (Stages 1-4 + Stage 3 regression) PASSED.\n");
+	test_regression_a_cross_txn_inode_reuse();
+	test_regression_b_temporal_boundaries();
+	test_regression_c_shared_ambiguous_bio();
+	test_regression_d_interval_uniqueness();
+	test_regression_e_run_wide_reconciliation();
+	printf("All Milestone 2 correlator unit tests (Stages 1-4 + Regression A-E) PASSED.\n");
 	return 0;
 }

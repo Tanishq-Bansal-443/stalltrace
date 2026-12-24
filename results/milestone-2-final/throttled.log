@@ -1,0 +1,698 @@
+StallTrace Milestone 2 (M1+M2) running... (timed run)
+[M2_BIO_INODE] bio=0xffff8e178dccac00 seq=1 prev_seq=0 bdev=7:2 sector=17928 size=1024 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ab81ad200 seq=2 prev_seq=0 bdev=7:2 sector=18434 size=15360 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ab81b7700 seq=3 prev_seq=0 bdev=7:2 sector=17954 size=245760 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ab81ad200 seq=4 prev_seq=0 bdev=7:2 sector=19458 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcc2b00 seq=5 prev_seq=0 bdev=7:2 sector=20482 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=2 phase=1 ts=16940857526195 pid=38980 buffers=7 sync=0
+[PHASE] dev=0:1794 tid=2 phase=2 ts=16940857535915 pid=38980 buffers=7 sync=0
+[PHASE] dev=0:1794 tid=2 phase=3 ts=16940857542615 pid=38980 buffers=7 sync=0
+[PHASE] dev=0:1794 tid=2 phase=4 ts=16940857548569 pid=38980 buffers=7 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=2 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16940857589032 end=16940857593944 dur=0.005ms ret=0 iflags=0x7 pages=[0,1] flags=0xc valid=1
+[M2_BIO_INODE] bio=0xffff8e18f755aa00 seq=6 prev_seq=0 bdev=7:2 sector=21506 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1794a00800 seq=7 prev_seq=0 bdev=7:2 sector=22018 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e192a761f00 seq=8 prev_seq=0 bdev=7:2 sector=22530 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cc2da700 seq=9 prev_seq=0 bdev=7:2 sector=23042 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178a1eb900 seq=10 prev_seq=0 bdev=7:2 sector=23554 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1a339ed300 seq=11 prev_seq=0 bdev=7:2 sector=24066 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17961af100 seq=12 prev_seq=0 bdev=7:2 sector=24578 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcd6800 seq=13 prev_seq=0 bdev=7:2 sector=25090 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81b7700 seq=3 tg=0xffff8e191d3e7000 tg_cg=37196 sector=17954 size=245760 entry=16940799127947 exit=16941307080457 dur=507.953ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81b7700 seq=3 tg=0xffff8e1aceb07000 tg_cg=37118 sector=17954 size=245760 entry=16941307085688 exit=16941307093133 dur=0.007ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81b7700 seq=3 tg=0xffff8e19fa50e400 tg_cg=1 sector=17954 size=245760 entry=16941307093415 exit=16941307095382 dur=0.002ms flags=0x17
+[M2_BIO_INODE] bio=0xffff8e1ab01ea900 seq=14 prev_seq=0 bdev=7:2 sector=25602 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dccac00 seq=15 prev_seq=0 bdev=7:2 sector=26114 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1789ea3700 seq=16 prev_seq=0 bdev=7:2 sector=26626 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e18f6943e00 seq=17 prev_seq=0 bdev=7:2 sector=27138 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1a55034100 seq=18 prev_seq=0 bdev=7:2 sector=27650 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17c7959500 seq=19 prev_seq=0 bdev=7:2 sector=28162 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1b969bba00 seq=20 prev_seq=0 bdev=7:2 sector=28674 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cc313e00 seq=21 prev_seq=0 bdev=7:2 sector=29186 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1935d48e00 seq=22 prev_seq=0 bdev=7:2 sector=29698 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e19fa4b6e00 seq=23 prev_seq=0 bdev=7:2 sector=30210 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81ad200 seq=4 tg=0xffff8e191d3e7000 tg_cg=37196 sector=19458 size=262144 entry=16940850096436 exit=16941803012973 dur=952.917ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81ad200 seq=4 tg=0xffff8e1aceb07000 tg_cg=37118 sector=19458 size=262144 entry=16941803016628 exit=16941803021767 dur=0.005ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81ad200 seq=4 tg=0xffff8e19fa50e400 tg_cg=1 sector=19458 size=262144 entry=16941803022052 exit=16941803023113 dur=0.001ms flags=0x17
+[M2_INODE_FINISH] fs_dev=7:2 tid=2 idev=7:2 ino=14 wb_blkcg=37196 wb_memcg=37196 task_cg=1 start=16940857597820 end=16941803428295 dur=945.830ms ret=0 iflags=0x7 pages=[0,128] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=2 depth=1 start=16940857583564 end=16941803439442 dur=945.856ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=2 handles=12 blocks=7 logged=9
+[PHASE] dev=0:1794 tid=2 phase=5 ts=16941804053418 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=2 dur=946.868ms ret=0 seq_in=1 seq_out=2
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=2 dur=946.876ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=947.125ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1aaebee100 seq=24 prev_seq=0 bdev=7:2 sector=30722 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1935d48900 seq=25 prev_seq=0 bdev=7:2 sector=31234 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ab81b7400 seq=26 prev_seq=0 bdev=7:2 sector=31746 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1793882800 seq=27 prev_seq=0 bdev=7:2 sector=32258 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cbb1d700 seq=28 prev_seq=0 bdev=7:2 sector=32770 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1935d48700 seq=29 prev_seq=0 bdev=7:2 sector=33282 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1b8e938500 seq=30 prev_seq=0 bdev=7:2 sector=33794 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1add60d400 seq=31 prev_seq=0 bdev=7:2 sector=20490 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=3 phase=1 ts=16942155131233 pid=38980 buffers=5 sync=0
+[PHASE] dev=0:1794 tid=3 phase=2 ts=16942155139163 pid=38980 buffers=5 sync=0
+[PHASE] dev=0:1794 tid=3 phase=3 ts=16942155147966 pid=38980 buffers=5 sync=0
+[PHASE] dev=0:1794 tid=3 phase=4 ts=16942155153250 pid=38980 buffers=5 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=3 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16942155194277 end=16942155198916 dur=0.005ms ret=0 iflags=0x7 pages=[1,2] flags=0xc valid=1
+[M2_BIO_INODE] bio=0xffff8e1935d48f00 seq=32 prev_seq=0 bdev=7:2 sector=34306 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1935d49100 seq=33 prev_seq=0 bdev=7:2 sector=34818 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1b8e939400 seq=34 prev_seq=0 bdev=7:2 sector=35330 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e18f755aa00 seq=6 tg=0xffff8e191d3e7000 tg_cg=37196 sector=21506 size=262144 entry=16940901031524 exit=16942307256762 dur=1406.225ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e18f755aa00 seq=6 tg=0xffff8e1aceb07000 tg_cg=37118 sector=21506 size=262144 entry=16942307263884 exit=16942307271648 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e18f755aa00 seq=6 tg=0xffff8e19fa50e400 tg_cg=1 sector=21506 size=262144 entry=16942307271932 exit=16942307273761 dur=0.002ms flags=0x17
+[M2_BIO_INODE] bio=0xffff8e1935d49300 seq=35 prev_seq=0 bdev=7:2 sector=35842 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1935d48a00 seq=36 prev_seq=0 bdev=7:2 sector=36354 size=262144 idev=7:2 ino=14 wb_blkcg=37196 bio_blkcg=37196 flags=0x1c
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1794a00800 seq=7 tg=0xffff8e191d3e7000 tg_cg=37196 sector=22018 size=262144 entry=16940951804677 exit=16942803277729 dur=1851.473ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1794a00800 seq=7 tg=0xffff8e1aceb07000 tg_cg=37118 sector=22018 size=262144 entry=16942803285692 exit=16942803295756 dur=0.010ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1794a00800 seq=7 tg=0xffff8e19fa50e400 tg_cg=1 sector=22018 size=262144 entry=16942803296168 exit=16942803298824 dur=0.003ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e192a761f00 seq=8 tg=0xffff8e191d3e7000 tg_cg=37196 sector=22530 size=262144 entry=16941002628469 exit=16943307209656 dur=2304.581ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e192a761f00 seq=8 tg=0xffff8e1aceb07000 tg_cg=37118 sector=22530 size=262144 entry=16943307218601 exit=16943307228400 dur=0.010ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e192a761f00 seq=8 tg=0xffff8e19fa50e400 tg_cg=1 sector=22530 size=262144 entry=16943307228758 exit=16943307230896 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cc2da700 seq=9 tg=0xffff8e191d3e7000 tg_cg=37196 sector=23042 size=262144 entry=16941053382786 exit=16943803267219 dur=2749.884ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cc2da700 seq=9 tg=0xffff8e1aceb07000 tg_cg=37118 sector=23042 size=262144 entry=16943803275456 exit=16943803287057 dur=0.012ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cc2da700 seq=9 tg=0xffff8e19fa50e400 tg_cg=1 sector=23042 size=262144 entry=16943803287341 exit=16943803289925 dur=0.003ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178a1eb900 seq=10 tg=0xffff8e191d3e7000 tg_cg=37196 sector=23554 size=262144 entry=16941104336633 exit=16944307103364 dur=3202.767ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178a1eb900 seq=10 tg=0xffff8e1aceb07000 tg_cg=37118 sector=23554 size=262144 entry=16944307109301 exit=16944307117204 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178a1eb900 seq=10 tg=0xffff8e19fa50e400 tg_cg=1 sector=23554 size=262144 entry=16944307117573 exit=16944307119181 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1a339ed300 seq=11 tg=0xffff8e191d3e7000 tg_cg=37196 sector=24066 size=262144 entry=16941155500952 exit=16944803270189 dur=3647.769ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1a339ed300 seq=11 tg=0xffff8e1aceb07000 tg_cg=37118 sector=24066 size=262144 entry=16944803277826 exit=16944803286781 dur=0.009ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1a339ed300 seq=11 tg=0xffff8e19fa50e400 tg_cg=1 sector=24066 size=262144 entry=16944803287189 exit=16944803289849 dur=0.003ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17961af100 seq=12 tg=0xffff8e191d3e7000 tg_cg=37196 sector=24578 size=262144 entry=16941206818710 exit=16945307087397 dur=4100.269ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17961af100 seq=12 tg=0xffff8e1aceb07000 tg_cg=37118 sector=24578 size=262144 entry=16945307092640 exit=16945307100232 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17961af100 seq=12 tg=0xffff8e19fa50e400 tg_cg=1 sector=24578 size=262144 entry=16945307100508 exit=16945307102407 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178dcd6800 seq=13 tg=0xffff8e191d3e7000 tg_cg=37196 sector=25090 size=262144 entry=16941257613098 exit=16945803047663 dur=4545.435ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178dcd6800 seq=13 tg=0xffff8e1aceb07000 tg_cg=37118 sector=25090 size=262144 entry=16945803056967 exit=16945803069290 dur=0.012ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178dcd6800 seq=13 tg=0xffff8e19fa50e400 tg_cg=1 sector=25090 size=262144 entry=16945803069593 exit=16945803071578 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab01ea900 seq=14 tg=0xffff8e191d3e7000 tg_cg=37196 sector=25602 size=262144 entry=16941308316529 exit=16946307137851 dur=4998.821ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab01ea900 seq=14 tg=0xffff8e1aceb07000 tg_cg=37118 sector=25602 size=262144 entry=16946307145400 exit=16946307153450 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab01ea900 seq=14 tg=0xffff8e19fa50e400 tg_cg=1 sector=25602 size=262144 entry=16946307153824 exit=16946307155949 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178dccac00 seq=15 tg=0xffff8e191d3e7000 tg_cg=37196 sector=26114 size=262144 entry=16941359050629 exit=16946803281262 dur=5444.231ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178dccac00 seq=15 tg=0xffff8e1aceb07000 tg_cg=37118 sector=26114 size=262144 entry=16946803290078 exit=16946803301876 dur=0.012ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e178dccac00 seq=15 tg=0xffff8e19fa50e400 tg_cg=1 sector=26114 size=262144 entry=16946803302359 exit=16946803304989 dur=0.003ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1789ea3700 seq=16 tg=0xffff8e191d3e7000 tg_cg=37196 sector=26626 size=262144 entry=16941409863706 exit=16947307190668 dur=5897.327ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1789ea3700 seq=16 tg=0xffff8e1aceb07000 tg_cg=37118 sector=26626 size=262144 entry=16947307196551 exit=16947307204114 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1789ea3700 seq=16 tg=0xffff8e19fa50e400 tg_cg=1 sector=26626 size=262144 entry=16947307204391 exit=16947307206003 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e18f6943e00 seq=17 tg=0xffff8e191d3e7000 tg_cg=37196 sector=27138 size=262144 entry=16941460575564 exit=16947803284780 dur=6342.709ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e18f6943e00 seq=17 tg=0xffff8e1aceb07000 tg_cg=37118 sector=27138 size=262144 entry=16947803293796 exit=16947803305221 dur=0.011ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e18f6943e00 seq=17 tg=0xffff8e19fa50e400 tg_cg=1 sector=27138 size=262144 entry=16947803305802 exit=16947803308997 dur=0.003ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1a55034100 seq=18 tg=0xffff8e191d3e7000 tg_cg=37196 sector=27650 size=262144 entry=16941511437064 exit=16948307250072 dur=6795.813ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1a55034100 seq=18 tg=0xffff8e1aceb07000 tg_cg=37118 sector=27650 size=262144 entry=16948307257698 exit=16948307264817 dur=0.007ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1a55034100 seq=18 tg=0xffff8e19fa50e400 tg_cg=1 sector=27650 size=262144 entry=16948307265109 exit=16948307266927 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17c7959500 seq=19 tg=0xffff8e191d3e7000 tg_cg=37196 sector=28162 size=262144 entry=16941562814557 exit=16948803237407 dur=7240.423ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17c7959500 seq=19 tg=0xffff8e1aceb07000 tg_cg=37118 sector=28162 size=262144 entry=16948803245126 exit=16948803252964 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17c7959500 seq=19 tg=0xffff8e19fa50e400 tg_cg=1 sector=28162 size=262144 entry=16948803253335 exit=16948803255152 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b969bba00 seq=20 tg=0xffff8e191d3e7000 tg_cg=37196 sector=28674 size=262144 entry=16941614447894 exit=16949307228722 dur=7692.781ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b969bba00 seq=20 tg=0xffff8e1aceb07000 tg_cg=37118 sector=28674 size=262144 entry=16949307236524 exit=16949307244983 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b969bba00 seq=20 tg=0xffff8e19fa50e400 tg_cg=1 sector=28674 size=262144 entry=16949307245301 exit=16949307247320 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cc313e00 seq=21 tg=0xffff8e191d3e7000 tg_cg=37196 sector=29186 size=262144 entry=16941665760751 exit=16949803215153 dur=8137.454ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cc313e00 seq=21 tg=0xffff8e1aceb07000 tg_cg=37118 sector=29186 size=262144 entry=16949803223057 exit=16949803232472 dur=0.009ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cc313e00 seq=21 tg=0xffff8e19fa50e400 tg_cg=1 sector=29186 size=262144 entry=16949803232860 exit=16949803235295 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48e00 seq=22 tg=0xffff8e191d3e7000 tg_cg=37196 sector=29698 size=262144 entry=16941716655719 exit=16950307124796 dur=8590.469ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48e00 seq=22 tg=0xffff8e1aceb07000 tg_cg=37118 sector=29698 size=262144 entry=16950307130890 exit=16950307138616 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48e00 seq=22 tg=0xffff8e19fa50e400 tg_cg=1 sector=29698 size=262144 entry=16950307138974 exit=16950307140529 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e19fa4b6e00 seq=23 tg=0xffff8e191d3e7000 tg_cg=37196 sector=30210 size=262144 entry=16941767507954 exit=16950803281585 dur=9035.774ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e19fa4b6e00 seq=23 tg=0xffff8e1aceb07000 tg_cg=37118 sector=30210 size=262144 entry=16950803290308 exit=16950803301000 dur=0.011ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e19fa4b6e00 seq=23 tg=0xffff8e19fa50e400 tg_cg=1 sector=30210 size=262144 entry=16950803301316 exit=16950803303534 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1aaebee100 seq=24 tg=0xffff8e191d3e7000 tg_cg=37196 sector=30722 size=262144 entry=16941818411324 exit=16951307126398 dur=9488.715ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1aaebee100 seq=24 tg=0xffff8e1aceb07000 tg_cg=37118 sector=30722 size=262144 entry=16951307134422 exit=16951307141989 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1aaebee100 seq=24 tg=0xffff8e19fa50e400 tg_cg=1 sector=30722 size=262144 entry=16951307142377 exit=16951307144493 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48900 seq=25 tg=0xffff8e191d3e7000 tg_cg=37196 sector=31234 size=262144 entry=16941869388509 exit=16951803288080 dur=9933.900ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48900 seq=25 tg=0xffff8e1aceb07000 tg_cg=37118 sector=31234 size=262144 entry=16951803295689 exit=16951803303832 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48900 seq=25 tg=0xffff8e19fa50e400 tg_cg=1 sector=31234 size=262144 entry=16951803304153 exit=16951803306529 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81b7400 seq=26 tg=0xffff8e191d3e7000 tg_cg=37196 sector=31746 size=262144 entry=16941920332809 exit=16952307106428 dur=10386.774ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81b7400 seq=26 tg=0xffff8e1aceb07000 tg_cg=37118 sector=31746 size=262144 entry=16952307115282 exit=16952307125424 dur=0.010ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1ab81b7400 seq=26 tg=0xffff8e19fa50e400 tg_cg=1 sector=31746 size=262144 entry=16952307125847 exit=16952307128265 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1793882800 seq=27 tg=0xffff8e191d3e7000 tg_cg=37196 sector=32258 size=262144 entry=16941971384156 exit=16952803138181 dur=10831.754ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1793882800 seq=27 tg=0xffff8e1aceb07000 tg_cg=37118 sector=32258 size=262144 entry=16952803144676 exit=16952803154110 dur=0.009ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1793882800 seq=27 tg=0xffff8e19fa50e400 tg_cg=1 sector=32258 size=262144 entry=16952803154420 exit=16952803156594 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cbb1d700 seq=28 tg=0xffff8e191d3e7000 tg_cg=37196 sector=32770 size=262144 entry=16942022632388 exit=16953307231887 dur=11284.599ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cbb1d700 seq=28 tg=0xffff8e1aceb07000 tg_cg=37118 sector=32770 size=262144 entry=16953307238402 exit=16953307246591 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e17cbb1d700 seq=28 tg=0xffff8e19fa50e400 tg_cg=1 sector=32770 size=262144 entry=16953307246943 exit=16953307248915 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48700 seq=29 tg=0xffff8e191d3e7000 tg_cg=37196 sector=33282 size=262144 entry=16942073922038 exit=16953803099374 dur=11729.177ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48700 seq=29 tg=0xffff8e1aceb07000 tg_cg=37118 sector=33282 size=262144 entry=16953803111259 exit=16953803124672 dur=0.013ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48700 seq=29 tg=0xffff8e19fa50e400 tg_cg=1 sector=33282 size=262144 entry=16953803125189 exit=16953803128716 dur=0.004ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b8e938500 seq=30 tg=0xffff8e191d3e7000 tg_cg=37196 sector=33794 size=262144 entry=16942125521030 exit=16954307164505 dur=12181.643ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b8e938500 seq=30 tg=0xffff8e1aceb07000 tg_cg=37118 sector=33794 size=262144 entry=16954307172550 exit=16954307181137 dur=0.009ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b8e938500 seq=30 tg=0xffff8e19fa50e400 tg_cg=1 sector=33794 size=262144 entry=16954307181445 exit=16954307183327 dur=0.002ms flags=0x17
+[M2_INODE_FINISH] fs_dev=7:2 tid=3 idev=7:2 ino=14 wb_blkcg=37196 wb_memcg=37196 task_cg=1 start=16942155202392 end=16954307753263 dur=12152.551ms ret=0 iflags=0x7 pages=[0,1728] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=3 depth=1 start=16942155189550 end=16954307769215 dur=12152.580ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=3 handles=52 blocks=5 logged=7
+[PHASE] dev=0:1794 tid=3 phase=5 ts=16954308554767 pid=38980 buffers=0 sync=0
+[PHASE] dev=0:1794 tid=4 phase=1 ts=16954308562346 pid=38980 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=4 phase=2 ts=16954308564871 pid=38980 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=4 phase=3 ts=16954308574883 pid=38980 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=4 phase=4 ts=16954308580180 pid=38980 buffers=4 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=3 dur=12153.598ms ret=0 seq_in=2 seq_out=3
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=3 dur=12153.617ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=12154.070ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e17825b5b00 seq=37 prev_seq=0 bdev=7:2 sector=20498 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48f00 seq=32 tg=0xffff8e191d3e7000 tg_cg=37196 sector=34306 size=262144 entry=16942176931583 exit=16954803086681 dur=12626.155ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48f00 seq=32 tg=0xffff8e1aceb07000 tg_cg=37118 sector=34306 size=262144 entry=16954803098448 exit=16954803112036 dur=0.014ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48f00 seq=32 tg=0xffff8e19fa50e400 tg_cg=1 sector=34306 size=262144 entry=16954803112401 exit=16954803115828 dur=0.003ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d49100 seq=33 tg=0xffff8e191d3e7000 tg_cg=37196 sector=34818 size=262144 entry=16942228293406 exit=16955307159407 dur=13078.866ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d49100 seq=33 tg=0xffff8e1aceb07000 tg_cg=37118 sector=34818 size=262144 entry=16955307168486 exit=16955307181122 dur=0.013ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d49100 seq=33 tg=0xffff8e19fa50e400 tg_cg=1 sector=34818 size=262144 entry=16955307181507 exit=16955307183875 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b8e939400 seq=34 tg=0xffff8e191d3e7000 tg_cg=37196 sector=35330 size=262144 entry=16942279354814 exit=16955803121339 dur=13523.767ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b8e939400 seq=34 tg=0xffff8e1aceb07000 tg_cg=37118 sector=35330 size=262144 entry=16955803127894 exit=16955803136136 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1b8e939400 seq=34 tg=0xffff8e19fa50e400 tg_cg=1 sector=35330 size=262144 entry=16955803136648 exit=16955803139068 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d49300 seq=35 tg=0xffff8e191d3e7000 tg_cg=37196 sector=35842 size=262144 entry=16942330604358 exit=16956307155216 dur=13976.551ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d49300 seq=35 tg=0xffff8e1aceb07000 tg_cg=37118 sector=35842 size=262144 entry=16956307163941 exit=16956307176264 dur=0.012ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d49300 seq=35 tg=0xffff8e19fa50e400 tg_cg=1 sector=35842 size=262144 entry=16956307176603 exit=16956307178688 dur=0.002ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48a00 seq=36 tg=0xffff8e191d3e7000 tg_cg=37196 sector=36354 size=262144 entry=16942381965823 exit=16956803293235 dur=14421.327ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48a00 seq=36 tg=0xffff8e1aceb07000 tg_cg=37118 sector=36354 size=262144 entry=16956803302102 exit=16956803310083 dur=0.008ms flags=0x17
+[M2_THROTL] outcome=1 dev=7:2 bio=0xffff8e1935d48a00 seq=36 tg=0xffff8e19fa50e400 tg_cg=1 sector=36354 size=262144 entry=16956803310448 exit=16956803312399 dur=0.002ms flags=0x17
+[M2_INODE_FINISH] fs_dev=7:2 tid=4 idev=7:2 ino=14 wb_blkcg=37196 wb_memcg=37196 task_cg=1 start=16954308607450 end=16956803926510 dur=2495.319ms ret=0 iflags=0x7 pages=[0,2048] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=4 depth=1 start=16954308603960 end=16956803945021 dur=2495.341ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=4 handles=10 blocks=4 logged=6
+[PHASE] dev=0:1794 tid=4 phase=5 ts=16956804576025 pid=38980 buffers=0 sync=0
+[PHASE] dev=0:1794 tid=5 phase=1 ts=16956804583303 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=5 phase=2 ts=16956804585491 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=5 phase=3 ts=16956804593597 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=5 phase=4 ts=16956804598888 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=5 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16956804643742 end=16956804648461 dur=0.005ms ret=0 iflags=0x7 pages=[2,3] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=5 depth=1 start=16956804640175 end=16956804651865 dur=0.012ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=5 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=5 phase=5 ts=16956805390381 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=5 dur=2145.661ms ret=0 seq_in=3 seq_out=5
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=5 dur=2145.679ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=2146.080ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1ab2789100 seq=38 prev_seq=0 bdev=7:2 sector=20506 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=6 phase=1 ts=16957156804689 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=6 phase=2 ts=16957156813407 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=6 phase=3 ts=16957156821640 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=6 phase=4 ts=16957156826256 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=6 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16957156860460 end=16957156864924 dur=0.004ms ret=0 iflags=0x7 pages=[3,4] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=6 depth=1 start=16957156855427 end=16957156868668 dur=0.013ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=6 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=6 phase=5 ts=16957157706570 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=6 dur=1.124ms ret=0 seq_in=5 seq_out=6
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=6 dur=1.143ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.505ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e18f755ba00 seq=39 prev_seq=0 bdev=7:2 sector=19970 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=7 phase=1 ts=16957509047458 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=7 phase=2 ts=16957509064177 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=7 phase=3 ts=16957509074214 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=7 phase=4 ts=16957509080033 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=7 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16957509126934 end=16957509133093 dur=0.006ms ret=0 iflags=0x7 pages=[4,5] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=7 depth=1 start=16957509120650 end=16957509138132 dur=0.017ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=7 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=7 phase=5 ts=16957510100561 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=7 dur=1.247ms ret=0 seq_in=6 seq_out=7
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=7 dur=1.254ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.553ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1785702b00 seq=40 prev_seq=0 bdev=7:2 sector=19978 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=8 phase=1 ts=16957860906222 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=8 phase=2 ts=16957860914526 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=8 phase=3 ts=16957860921090 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=8 phase=4 ts=16957860926534 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=8 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16957860971033 end=16957860977472 dur=0.006ms ret=0 iflags=0x7 pages=[5,6] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=8 depth=1 start=16957860965425 end=16957860982009 dur=0.017ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=8 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=8 phase=5 ts=16957861577814 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=8 dur=0.842ms ret=0 seq_in=7 seq_out=8
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=8 dur=0.856ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.140ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178dcd7900 seq=41 prev_seq=0 bdev=7:2 sector=19986 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=9 phase=1 ts=16958212576523 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=9 phase=2 ts=16958212585851 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=9 phase=3 ts=16958212593415 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=9 phase=4 ts=16958212598074 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=9 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16958212646795 end=16958212651599 dur=0.005ms ret=0 iflags=0x7 pages=[6,7] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=9 depth=1 start=16958212641118 end=16958212655907 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=9 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=9 phase=5 ts=16958213584510 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=9 dur=1.240ms ret=0 seq_in=8 seq_out=9
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=9 dur=1.257ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.568ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e17938e5500 seq=42 prev_seq=0 bdev=7:2 sector=19994 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=10 phase=1 ts=16958564894114 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=10 phase=2 ts=16958564906252 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=10 phase=3 ts=16958564915322 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=10 phase=4 ts=16958564921590 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=10 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16958564973374 end=16958564980987 dur=0.008ms ret=0 iflags=0x7 pages=[7,8] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=10 depth=1 start=16958564966555 end=16958564986605 dur=0.020ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=10 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=10 phase=5 ts=16958565625895 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=10 dur=1.005ms ret=0 seq_in=9 seq_out=10
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=10 dur=1.025ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.457ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178dcc2900 seq=43 prev_seq=0 bdev=7:2 sector=20002 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=11 phase=1 ts=16958916429711 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=11 phase=2 ts=16958916435885 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=11 phase=3 ts=16958916442687 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=11 phase=4 ts=16958916447955 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=11 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16958916491731 end=16958916498053 dur=0.006ms ret=0 iflags=0x7 pages=[8,9] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=11 depth=1 start=16958916485924 end=16958916502803 dur=0.017ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=11 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=11 phase=5 ts=16958916889907 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=11 dur=0.571ms ret=0 seq_in=10 seq_out=11
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=11 dur=0.584ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.827ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1ae3655600 seq=44 prev_seq=0 bdev=7:2 sector=20010 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=12 phase=1 ts=16959267951951 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=12 phase=2 ts=16959267967047 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=12 phase=3 ts=16959267975938 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=12 phase=4 ts=16959267981693 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=12 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16959268052271 end=16959268057946 dur=0.006ms ret=0 iflags=0x7 pages=[9,10] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=12 depth=1 start=16959268046547 end=16959268062051 dur=0.016ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=12 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=12 phase=5 ts=16959269058587 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=12 dur=1.238ms ret=0 seq_in=11 seq_out=12
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=12 dur=1.244ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.511ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1790571600 seq=45 prev_seq=0 bdev=7:2 sector=20018 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=13 phase=1 ts=16959619996789 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=13 phase=2 ts=16959620025191 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=13 phase=3 ts=16959620034848 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=13 phase=4 ts=16959620041267 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=13 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16959620104927 end=16959620111073 dur=0.006ms ret=0 iflags=0x7 pages=[10,11] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=13 depth=1 start=16959620098676 end=16959620123296 dur=0.025ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=13 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=13 phase=5 ts=16959621064868 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=13 dur=1.280ms ret=0 seq_in=12 seq_out=13
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=13 dur=1.300ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.626ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178dcc3400 seq=46 prev_seq=0 bdev=7:2 sector=20026 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=14 phase=1 ts=16959971862839 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=14 phase=2 ts=16959971873677 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=14 phase=3 ts=16959971882949 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=14 phase=4 ts=16959971888816 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=14 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16959971940030 end=16959971947589 dur=0.008ms ret=0 iflags=0x7 pages=[11,12] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=14 depth=1 start=16959971933153 end=16959971952719 dur=0.020ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=14 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=14 phase=5 ts=16959972996383 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=14 dur=1.324ms ret=0 seq_in=13 seq_out=14
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=14 dur=1.330ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.566ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178dcd7900 seq=47 prev_seq=0 bdev=7:2 sector=20034 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=15 phase=1 ts=16960324149522 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=15 phase=2 ts=16960324160841 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=15 phase=3 ts=16960324169152 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=15 phase=4 ts=16960324174143 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=15 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16960324210796 end=16960324215411 dur=0.005ms ret=0 iflags=0x7 pages=[12,13] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=15 depth=1 start=16960324205058 end=16960324219135 dur=0.014ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=15 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=15 phase=5 ts=16960325087389 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=15 dur=1.158ms ret=0 seq_in=14 seq_out=15
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=15 dur=1.173ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.542ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1935d48a00 seq=48 prev_seq=0 bdev=7:2 sector=20042 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=16 phase=1 ts=16960676486213 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=16 phase=2 ts=16960676497964 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=16 phase=3 ts=16960676507071 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=16 phase=4 ts=16960676513076 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=16 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16960676563046 end=16960676569921 dur=0.007ms ret=0 iflags=0x7 pages=[13,14] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=16 depth=1 start=16960676556143 end=16960676574717 dur=0.019ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=16 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=16 phase=5 ts=16960677494022 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=16 dur=1.239ms ret=0 seq_in=15 seq_out=16
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=16 dur=1.257ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.647ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1935d49300 seq=49 prev_seq=0 bdev=7:2 sector=20050 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=17 phase=1 ts=16961028896895 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=17 phase=2 ts=16961028908267 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=17 phase=3 ts=16961028917421 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=17 phase=4 ts=16961028922761 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=17 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16961028987452 end=16961028992765 dur=0.005ms ret=0 iflags=0x7 pages=[14,15] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=17 depth=1 start=16961028982036 end=16961028997518 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=17 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=17 phase=5 ts=16961029936898 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=17 dur=1.344ms ret=0 seq_in=16 seq_out=17
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=17 dur=1.364ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.729ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e17825b5b00 seq=50 prev_seq=0 bdev=7:2 sector=20058 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=18 phase=1 ts=16961380865517 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=18 phase=2 ts=16961380875635 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=18 phase=3 ts=16961380884745 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=18 phase=4 ts=16961380889788 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=18 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16961380927528 end=16961380932601 dur=0.005ms ret=0 iflags=0x7 pages=[15,16] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=18 depth=1 start=16961380921964 end=16961380937062 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=18 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=18 phase=5 ts=16961381949203 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=18 dur=1.294ms ret=0 seq_in=17 seq_out=18
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=18 dur=1.315ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.667ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1a55035000 seq=51 prev_seq=0 bdev=7:2 sector=20066 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=19 phase=1 ts=16961733212515 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=19 phase=2 ts=16961733222685 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=19 phase=3 ts=16961733231104 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=19 phase=4 ts=16961733235998 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=19 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16961733272793 end=16961733278150 dur=0.005ms ret=0 iflags=0x7 pages=[16,17] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=19 depth=1 start=16961733267622 end=16961733282674 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=19 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=19 phase=5 ts=16961734249956 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=19 dur=1.263ms ret=0 seq_in=18 seq_out=19
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=19 dur=1.278ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.614ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1a55035f00 seq=52 prev_seq=0 bdev=7:2 sector=20074 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=20 phase=1 ts=16962085307730 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=20 phase=2 ts=16962085318042 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=20 phase=3 ts=16962085326057 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=20 phase=4 ts=16962085331079 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=20 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16962085368204 end=16962085372943 dur=0.005ms ret=0 iflags=0x7 pages=[17,18] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=20 depth=1 start=16962085362882 end=16962085377074 dur=0.014ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=20 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=20 phase=5 ts=16962086382888 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=20 dur=1.325ms ret=0 seq_in=19 seq_out=20
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=20 dur=1.346ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.748ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1793882200 seq=53 prev_seq=0 bdev=7:2 sector=20082 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=21 phase=1 ts=16962437731976 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=21 phase=2 ts=16962437743421 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=21 phase=3 ts=16962437752206 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=21 phase=4 ts=16962437757777 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=21 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16962437814035 end=16962437819917 dur=0.006ms ret=0 iflags=0x7 pages=[18,19] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=21 depth=1 start=16962437807553 end=16962437824347 dur=0.017ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=21 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=21 phase=5 ts=16962438768143 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=21 dur=1.277ms ret=0 seq_in=20 seq_out=21
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=21 dur=1.299ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.644ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1a59a56600 seq=54 prev_seq=0 bdev=7:2 sector=20090 size=4096 idev=7:2 ino=13 wb_blkcg=37176 bio_blkcg=37176 flags=0x1c
+[PHASE] dev=0:1794 tid=22 phase=1 ts=16962790043822 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=22 phase=2 ts=16962790052817 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=22 phase=3 ts=16962790060835 pid=38980 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=22 phase=4 ts=16962790065446 pid=38980 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=22 idev=7:2 ino=13 wb_blkcg=37176 wb_memcg=37176 task_cg=1 start=16962790103171 end=16962790107940 dur=0.005ms ret=0 iflags=0x7 pages=[19,20] flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=22 depth=1 start=16962790096909 end=16962790111628 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=22 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=22 phase=5 ts=16962791063543 pid=38980 buffers=0 sync=0
+[TXN_WAIT] pid=39074 tid=39074 dev=0:1794 tid=22 dur=1.245ms ret=0 seq_in=21 seq_out=22
+[FAST_COMMIT] pid=39074 tid=39074 dev=0:1794 tid=22 dur=1.265ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=39074 tid=39074 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.611ms ret=0 outcome=1 fc_res=0
+
+==================== StallTrace Milestone 1 Report ====================
+Total ringbuf events : 186
+Dropped events (BPF) : 0
+Unknown events       : 0
+Observed fsyncs      : 20
+  - Full JBD2 wait   : 20
+  - Fast Commit (perf): 0
+  - FC -> JBD2 fallb : 0
+  - FC no-op         : 0
+  - FC failed        : 0
+  - FC incomplete    : 0
+  - Already committed: 0
+  - No txn wait      : 0
+  - Ambiguous        : 0
+
+--- Per-Transaction Diagnostic Summary (21 transactions) ---
+
+Txn (dev=0:1794, tid=2, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 946.527 ms | lock->flush: 0.007 ms | flush->log: 0.006 ms | log->end: 946.505 ms
+  JBD2 stats: handles=12 blocks=7 logged=9 (jiffies: wait=0 flush=0 log=947)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=947.125ms txn_wait=946.868ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=3, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 12153.424 ms | lock->flush: 0.009 ms | flush->log: 0.005 ms | log->end: 12153.402 ms
+  JBD2 stats: handles=52 blocks=5 logged=7 (jiffies: wait=0 flush=0 log=12153)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=12154.070ms txn_wait=12153.598ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=4, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 2496.014 ms | lock->flush: 0.010 ms | flush->log: 0.005 ms | log->end: 2495.996 ms
+  JBD2 stats: handles=10 blocks=4 logged=6 (jiffies: wait=0 flush=0 log=2496)
+  Waiters (0):
+
+Txn (dev=0:1794, tid=5, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.807 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.791 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=2146.080ms txn_wait=2145.661ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=6, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.902 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.880 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.505ms txn_wait=1.124ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=7, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.053 ms | lock->flush: 0.010 ms | flush->log: 0.006 ms | log->end: 1.021 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.553ms txn_wait=1.247ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=8, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.672 ms | lock->flush: 0.007 ms | flush->log: 0.005 ms | log->end: 0.651 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.140ms txn_wait=0.842ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=9, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.008 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.986 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.568ms txn_wait=1.240ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=10, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.732 ms | lock->flush: 0.009 ms | flush->log: 0.006 ms | log->end: 0.704 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.457ms txn_wait=1.005ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=11, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.460 ms | lock->flush: 0.007 ms | flush->log: 0.005 ms | log->end: 0.442 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=0.827ms txn_wait=0.571ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=12, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.107 ms | lock->flush: 0.009 ms | flush->log: 0.006 ms | log->end: 1.077 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=2)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.511ms txn_wait=1.238ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=13, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.068 ms | lock->flush: 0.010 ms | flush->log: 0.006 ms | log->end: 1.024 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.626ms txn_wait=1.280ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=14, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.134 ms | lock->flush: 0.009 ms | flush->log: 0.006 ms | log->end: 1.108 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.566ms txn_wait=1.324ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=15, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.938 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.913 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.542ms txn_wait=1.158ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=16, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.008 ms | lock->flush: 0.009 ms | flush->log: 0.006 ms | log->end: 0.981 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.647ms txn_wait=1.239ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=17, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.040 ms | lock->flush: 0.009 ms | flush->log: 0.005 ms | log->end: 1.014 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.729ms txn_wait=1.344ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=18, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.084 ms | lock->flush: 0.009 ms | flush->log: 0.005 ms | log->end: 1.059 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.667ms txn_wait=1.294ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=19, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.037 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 1.014 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.614ms txn_wait=1.263ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=20, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.075 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 1.052 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.748ms txn_wait=1.325ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=21, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.036 ms | lock->flush: 0.009 ms | flush->log: 0.006 ms | log->end: 1.010 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.644ms txn_wait=1.277ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=22, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 1.020 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.998 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=39074 tid=39074 comm=python3         cgroup=37176 ino=13 datasync=0 fsync=1.611ms txn_wait=1.245ms wait_ret=0 fsync_ret=0
+=======================================================================
+
+==================== StallTrace Milestone 2 Report ====================
+Total M2 events      : 194
+Unknown M2 events    : 0
+Dropped events (BPF) : 0
+BPF inode errors     : missing_ctx=0 missing_inode=0 ctx_overflow=0 cb_overflow=0 map_fail=0 orphan_exit=0
+BPF txn ctx errors   : overflow=0 map_fail=0 orphan_exit=0
+Stage 1 [OBSERVED]   : txn_finishes=21 inode_finishes=23 valid_links=23
+Stage 1 list diag    : has_cb=21 no_cb=0 list_empty=0 list_nonempty=21 traversed=23 trunc=0 read_err=0
+Stage 1 gaps         : missing_ctx=0 missing_inode=0 dev_mismatch=0 tid_mismatch=0 ctx_overflow=0
+Stage 2 [OBSERVED]   : bio_submits=54
+Stage 2 gaps         : missing_inode=0 overwrite=0 map_fail=0
+BPF bio info         : bio_noop_null=0
+BPF bio errors       : missing_inode=0 overwrite=0 map_fail=0
+Stage 3 [OBSERVED]   : pop_tg=96 reenqueue=0 complete_bypass=0 cancel_disk=0 stale_reuse=0 unmapped_bio=0
+Stage 3 queue wait   : n=96 min=0.001ms p50=0.008ms p95=12181.643ms max=14421.327ms
+BPF throtl counters  : enqueues=96 enq_mapped=96 tg_pops=96 top_level_pops=32 pop_unmatched=0 reenqueue=0 complete_bypass=0 cancel=0 stale_cleaned=54 stale_on_submit=0 stale_on_enqueue=0 map_fail=0
+=======================================================================
+
+=============== End-to-End Dependency Chains (M1 + M2) ================
+Run-wide reconciliation [OBSERVED/CORRELATED]:
+  Unique BIO submits      : total=54 unique_txn=14 shared_ambig=18 unassigned=22 (missing_inode=0)
+  Unique throttle intvls  : total=96 unique_txn=68 shared_ambig=18 unassigned=10
+  Note: ext4_journal_finish_inode_data_buffers() waits on inode folio writeback
+        (no txn_id tag on struct bio); multi-txn overlapping BIOs/intervals are
+        explicitly classified AMBIGUOUS_OVERLAP rather than double-counted as unique.
+
+Txn (dev=7:2, tid=2, epoch=0) -> AMBIGUOUS_OVERLAP
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=2 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=20 (unique=2 shared=18) rejected_before=3 rejected_after=31
+  [CORRELATED] overlap_intervals=24 (unique=6 shared=18) non_overlap=36 complete_bypass=0
+  [OBSERVED]   overlap_sum=9847.075ms overlap_max=945.415ms full_throtl_sum=95445.090ms full_throtl_max=9035.774ms throtl_ino=14 throtl_cg=37196
+  [AMBIGUOUS]  Wait-overlapping BIO/throttle intervals are shared across >= 2 txns;
+               exact per-txn BIO ownership is not proven without txn_id on struct bio.
+
+Txn (dev=7:2, tid=3, epoch=0) -> AMBIGUOUS_OVERLAP
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=2 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=30 (unique=12 shared=18) rejected_before=6 rejected_after=18
+  [CORRELATED] overlap_intervals=80 (unique=62 shared=18) non_overlap=10 complete_bypass=0
+  [OBSERVED]   overlap_sum=213893.750ms overlap_max=12151.962ms full_throtl_sum=237447.720ms full_throtl_max=14421.327ms throtl_ino=14 throtl_cg=37196
+  [AMBIGUOUS]  Wait-overlapping BIO/throttle intervals are shared across >= 2 txns;
+               exact per-txn BIO ownership is not proven without txn_id on struct bio.
+
+Txn (dev=7:2, tid=5, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=3 rejected_after=17
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=6, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=4 rejected_after=16
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=7, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=5 rejected_after=15
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=8, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=6 rejected_after=14
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=9, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=7 rejected_after=13
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=10, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=8 rejected_after=12
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=11, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=9 rejected_after=11
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=12, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=10 rejected_after=10
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=13, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=11 rejected_after=9
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=14, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=12 rejected_after=8
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=15, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=13 rejected_after=7
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=16, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=14 rejected_after=6
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=17, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=15 rejected_after=5
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=18, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=16 rejected_after=4
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=19, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=17 rejected_after=3
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=20, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=18 rejected_after=2
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=21, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=19 rejected_after=1
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Txn (dev=7:2, tid=22, epoch=0) -> PARTIAL_MISSING_LINKS
+  [OBSERVED]   waiters=1 waiter_cg=37176 valid_inodes=1 invalid_inodes=0 missing_wait_bounds=0
+  [CORRELATED] matched_bios=0 (unique=0 shared=0) rejected_before=20 rejected_after=0
+  [CORRELATED] overlap_intervals=0 (unique=0 shared=0) non_overlap=0 complete_bypass=0
+  [UNKNOWN]    Missing link(s); no causal link asserted.
+
+Chain summary: correlated_cross_cg=0 correlated_same_cg=0 ambiguous_overlap=2 no_throtl=0 partial=18 no_inodes=0
+=======================================================================

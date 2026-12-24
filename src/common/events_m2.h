@@ -77,8 +77,11 @@ struct st_m2_inode_finish_event {
 	st_u64 start_ns;
 	st_u64 end_ns;
 	st_u64 duration_ns;
-	st_u32 nest_depth;    /* active transaction nesting depth at entry */
-	st_u32 flags;         /* ST_M2_INODE_FLAG_* */
+	st_u64 raw_i_flags;       /* raw jbd2_inode->i_flags at callback entry (JI_WAIT_DATA bit not hardcoded) */
+	st_u64 dirty_start_page;  /* jinode->i_dirty_start_page (7.3.6 BTF verified) */
+	st_u64 dirty_end_page;    /* jinode->i_dirty_end_page (7.3.6 BTF verified) */
+	st_u32 nest_depth;        /* active transaction nesting depth at entry */
+	st_u32 flags;             /* ST_M2_INODE_FLAG_* */
 };
 
 /* Flags for st_m2_bio_inode_event */

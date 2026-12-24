@@ -50,6 +50,9 @@ struct m2_inode_frame {
 	st_u64 wb_blkcg_id;
 	st_u64 wb_memcg_id;
 	st_u64 task_cgroup_id;
+	st_u64 raw_i_flags;
+	st_u64 dirty_start_page;
+	st_u64 dirty_end_page;
 	st_u32 fs_dev;
 	st_u32 txn_id;
 	st_u32 inode_dev;
@@ -365,6 +368,18 @@ int BPF_PROG(fentry_ext4_journal_finish_inode_data_buffers, struct jbd2_inode *j
 		transaction_t *itxn = BPF_CORE_READ(jinode, i_transaction);
 		struct inode *inode = BPF_CORE_READ(jinode, i_vfs_inode);
 
+		/*
+		 * Capture raw wait flags and dirty page range verified in
+		 * 7.3.6-200.fc44.x86_64 BTF (jbd2_inode.{i_flags,i_dirty_start_page,
+		 * i_dirty_end_page}). JI_WAIT_DATA bit position is not hardcoded.
+		 * Note: ext4_journal_finish_inode_data_buffers() waits on folio
+		 * writeback bits via filemap_fdatawait_range(), not on a single
+		 * transaction-tagged struct bio *.
+		 */
+		frame.raw_i_flags = BPF_CORE_READ(jinode, i_flags);
+		frame.dirty_start_page = BPF_CORE_READ(jinode, i_dirty_start_page);
+		frame.dirty_end_page = BPF_CORE_READ(jinode, i_dirty_end_page);
+
 		if (itxn)
 			frame.jinode_tid = BPF_CORE_READ(itxn, t_tid);
 
@@ -477,6 +492,9 @@ int BPF_PROG(fexit_ext4_journal_finish_inode_data_buffers, struct jbd2_inode *ji
 	e->start_ns = frame.start_ns;
 	e->end_ns = end_ns;
 	e->duration_ns = end_ns - frame.start_ns;
+	e->raw_i_flags = frame.raw_i_flags;
+	e->dirty_start_page = frame.dirty_start_page;
+	e->dirty_end_page = frame.dirty_end_page;
 	e->nest_depth = frame.nest_depth;
 	e->flags = frame.flags;
 

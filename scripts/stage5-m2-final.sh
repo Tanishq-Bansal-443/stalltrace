@@ -229,7 +229,7 @@ EOF
 	ST_PID=""
 
 	echo "--- StallTrace M2 Summary ($cond) ---"
-	grep -E "Dropped events|Unknown M2|BPF inode errors|BPF txn ctx errors|Stage 1|Stage 2|BPF bio|Stage 3|BPF throtl|Chain summary" "$log_file"
+	grep -E "Dropped events|Unknown M2|BPF inode errors|BPF txn ctx errors|Stage 1|Stage 2|BPF bio|Stage 3|BPF throtl|Unique BIO submits|Unique throttle intvls|Chain summary" "$log_file"
 
 	echo "--- Attribution & Chain Evidence ($cond) ---"
 	python3 - "$cond" "$ino_b" "$cg_a_id" "$cg_b_id" "$lat_csv" "$log_file" "$interv_file" <<'PY'
@@ -258,7 +258,7 @@ text = open(log_path).read()
 bio_seqs_b = set()
 wb_bio_counts = collections.Counter()
 for line in text.splitlines():
-    m = re.match(r"\[M2_BIO_INODE\].*seq=(\d+).*ino=(\d+).*wb_blkcg=(\d+)\s+bio_blkcg=(\d+)", line)
+    m = re.match(r"\[M2_BIO_INODE\].*\bseq=(\d+).*\bino=(\d+).*\bwb_blkcg=(\d+)\s+bio_blkcg=(\d+)", line)
     if m and int(m.group(2)) == ino_b:
         bio_seqs_b.add(int(m.group(1)))
         wb_bio_counts[(int(m.group(3)), int(m.group(4)))] += 1
@@ -267,18 +267,18 @@ print(f"INO_B={ino_b} BIO attribution (wb_blkcg, bio_blkcg) vs CG_B_ID={cg_b}: {
 
 tg_counts = collections.Counter()
 for line in text.splitlines():
-    m = re.match(r"\[M2_THROTL\].*seq=(\d+).*tg_cg=(\d+)", line)
+    m = re.match(r"\[M2_THROTL\].*\bseq=(\d+).*\btg_cg=(\d+)", line)
     if m and int(m.group(1)) in bio_seqs_b:
         tg_counts[int(m.group(2))] += 1
 print(f"INO_B={ino_b} matched [M2_THROTL] tg_cg counts: {dict(tg_counts)}")
 
-cross_blocks = re.findall(r"Txn .*COMPLETE_CROSS_CGROUP(?:\n  .*){0,5}", text)
+cross_blocks = re.findall(r"Txn .*(?:CORRELATED_CROSS_CGROUP|AMBIGUOUS_OVERLAP)(?:\n  .*){0,7}", text)
 if cross_blocks:
-    print(f"COMPLETE_CROSS_CGROUP chains ({len(cross_blocks)}):")
+    print(f"CORRELATED_CROSS_CGROUP / AMBIGUOUS_OVERLAP chains ({len(cross_blocks)}):")
     for blk in cross_blocks:
         print(blk)
 else:
-    print("COMPLETE_CROSS_CGROUP chains: 0")
+    print("CORRELATED_CROSS_CGROUP / AMBIGUOUS_OVERLAP chains: 0")
 PY
 
 	cleanup_cond

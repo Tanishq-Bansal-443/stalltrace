@@ -176,9 +176,9 @@ static void handle_txn_finish(struct correlator_m2 *c, const struct st_m2_txn_fi
 	if (c->verbose) {
 		char devbuf[32];
 		format_dev(e->dev, devbuf, sizeof(devbuf));
-		printf("[M2_TXN_FINISH] dev=%s tid=%u depth=%u dur=%.3fms ret=%d"
-		       " cb=%u list_empty=%u traversed=%u trunc=%u read_err=%u raw_cnt=%u",
-		       devbuf, e->txn_id, e->nest_depth,
+		printf("[M2_TXN_FINISH] dev=%s tid=%u depth=%u start=%" PRIu64 " end=%" PRIu64
+		       " dur=%.3fms ret=%d cb=%u list_empty=%u traversed=%u trunc=%u read_err=%u raw_cnt=%u",
+		       devbuf, e->txn_id, e->nest_depth, e->start_ns, e->end_ns,
 		       (double)e->duration_ns / 1e6, e->ret,
 		       (e->flags & ST_M2_TXN_FLAG_HAS_FINISH_CB) ? 1 : 0,
 		       (e->flags & ST_M2_TXN_FLAG_INODE_LIST_EMPTY) ? 1 : 0,
@@ -206,6 +206,9 @@ static void handle_inode_finish(struct correlator_m2 *c, const struct st_m2_inod
 		.start_ns = e->start_ns,
 		.end_ns = e->end_ns,
 		.duration_ns = e->duration_ns,
+		.raw_i_flags = e->raw_i_flags,
+		.dirty_start_page = e->dirty_start_page,
+		.dirty_end_page = e->dirty_end_page,
 		.ret = e->ret,
 		.flags = e->flags,
 		.valid_ctx = true,
@@ -241,10 +244,15 @@ static void handle_inode_finish(struct correlator_m2 *c, const struct st_m2_inod
 		format_dev(e->inode_dev, idev, sizeof(idev));
 		printf("[M2_INODE_FINISH] fs_dev=%s tid=%u idev=%s ino=%" PRIu64
 		       " wb_blkcg=%" PRIu64 " wb_memcg=%" PRIu64 " task_cg=%" PRIu64
-		       " dur=%.3fms ret=%d flags=0x%x valid=%d\n",
+		       " start=%" PRIu64 " end=%" PRIu64 " dur=%.3fms ret=%d"
+		       " iflags=0x%" PRIx64 " pages=[%" PRIu64 ",%" PRIu64 "]"
+		       " flags=0x%x valid=%d\n",
 		       fsdev, e->txn_id, idev, e->ino,
 		       e->wb_blkcg_id, e->wb_memcg_id, e->task_cgroup_id,
-		       (double)e->duration_ns / 1e6, e->ret, e->flags, link.valid_ctx ? 1 : 0);
+		       e->start_ns, e->end_ns,
+		       (double)e->duration_ns / 1e6, e->ret,
+		       e->raw_i_flags, e->dirty_start_page, e->dirty_end_page,
+		       e->flags, link.valid_ctx ? 1 : 0);
 	}
 }
 
@@ -400,27 +408,115 @@ void correlator_m2_print_report(const struct correlator_m2 *c,
 static const char *chain_status_str(enum m2_chain_status st)
 {
 	switch (st) {
-	case M2_CHAIN_INCOMPLETE_NO_INODES:  return "INCOMPLETE_NO_INODES";
-	case M2_CHAIN_PARTIAL_MISSING_LINKS: return "PARTIAL_MISSING_LINKS";
-	case M2_CHAIN_NO_THROTTLE_OBSERVED:  return "NO_THROTTLE_OBSERVED";
-	case M2_CHAIN_COMPLETE_SAME_CGROUP:  return "COMPLETE_SAME_CGROUP";
-	case M2_CHAIN_COMPLETE_CROSS_CGROUP: return "COMPLETE_CROSS_CGROUP";
-	default:                             return "UNKNOWN";
+	case M2_CHAIN_INCOMPLETE_NO_INODES:   return "INCOMPLETE_NO_INODES";
+	case M2_CHAIN_PARTIAL_MISSING_LINKS:  return "PARTIAL_MISSING_LINKS";
+	case M2_CHAIN_NO_THROTTLE_OBSERVED:   return "NO_THROTTLE_OBSERVED";
+	case M2_CHAIN_CORRELATED_SAME_CGROUP: return "CORRELATED_SAME_CGROUP";
+	case M2_CHAIN_CORRELATED_CROSS_CGROUP:return "CORRELATED_CROSS_CGROUP";
+	case M2_CHAIN_AMBIGUOUS_OVERLAP:      return "AMBIGUOUS_OVERLAP";
+	default:                              return "UNKNOWN";
 	}
 }
 
-/*
- * Build a per-transaction end-to-end chain summary connecting frozen M1
- * txn_record -> Stage 1 (valid_ctx, fs_dev, txn_id) -> Stage 2 (inode_dev, ino, bio_seq)
- * -> Stage 3 (exact bio_seq match on POP_TG / REENQUEUE intervals).
- *
- * Never fabricates a link when an identifier is missing or marked invalid.
- */
-int correlator_m2_summarize_txn(const struct correlator_m2 *c,
-				const struct txn_record *txn,
-				struct m2_txn_chain_summary *out)
+static bool throtl_is_queue_interval(const struct st_m2_throtl_event *te)
 {
-	bool seen_any_bio_for_inode = false;
+	return te->outcome == ST_M2_THROTL_OUTCOME_POP_TG ||
+	       te->outcome == ST_M2_THROTL_OUTCOME_REENQUEUE;
+}
+
+static bool inode_link_has_wait_bounds(const struct m2_txn_inode_link *il)
+{
+	return il->start_ns > 0 && il->end_ns >= il->start_ns;
+}
+
+/*
+ * Return true if [te->entry_ns, te->exit_ns] overlaps [il->start_ns, il->end_ns]
+ * and store the clamped overlap duration in *overlap_ns.
+ */
+static bool throtl_overlaps_wait(const struct st_m2_throtl_event *te,
+				 const struct m2_txn_inode_link *il,
+				 uint64_t *overlap_ns)
+{
+	if (!inode_link_has_wait_bounds(il))
+		return false;
+	if (te->exit_ns < te->entry_ns)
+		return false;
+	if (te->entry_ns > il->end_ns || te->exit_ns < il->start_ns)
+		return false;
+	if (overlap_ns) {
+		uint64_t s = te->entry_ns > il->start_ns ? te->entry_ns : il->start_ns;
+		uint64_t e = te->exit_ns < il->end_ns ? te->exit_ns : il->end_ns;
+		*overlap_ns = e - s;
+	}
+	return true;
+}
+
+/*
+ * Check whether BIO event `be` has any exact (bio_seq, bio_ptr) queue throttle
+ * interval overlapping inode wait `il`.
+ */
+static bool bio_has_overlapping_throtl(const struct correlator_m2 *c,
+				       const struct st_m2_bio_inode_event *be,
+				       const struct m2_txn_inode_link *il)
+{
+	if (be->bio_seq == 0)
+		return false;
+	for (size_t t = 0; t < c->num_throtl_events; t++) {
+		const struct st_m2_throtl_event *te = &c->throtl_events[t];
+		if (!throtl_is_queue_interval(te))
+			continue;
+		if (te->bio_seq != be->bio_seq || te->bio_ptr != be->bio_ptr)
+			continue;
+		if (throtl_overlaps_wait(te, il, NULL))
+			return true;
+	}
+	return false;
+}
+
+/*
+ * Temporal classification of BIO submission `be` relative to inode wait `il`:
+ *   1 = submitted during [il->start_ns, il->end_ns]
+ *   2 = submitted before il->start_ns, but has an overlapping throttle interval (in-flight)
+ *   0 = excluded (before wait without observed overlap, or after wait, or missing bounds)
+ */
+enum m2_bio_temporal_class {
+	M2_BIO_TEMP_MISSING_BOUNDS = -3,
+	M2_BIO_TEMP_AFTER_WAIT     = -2,
+	M2_BIO_TEMP_BEFORE_WAIT    = -1,
+	M2_BIO_TEMP_DURING_WAIT    =  1,
+	M2_BIO_TEMP_INFLIGHT_OVLP  =  2,
+};
+
+static enum m2_bio_temporal_class classify_bio_for_wait(const struct correlator_m2 *c,
+							const struct st_m2_bio_inode_event *be,
+							const struct m2_txn_inode_link *il)
+{
+	if (!inode_link_has_wait_bounds(il))
+		return M2_BIO_TEMP_MISSING_BOUNDS;
+	if (be->submit_ns > il->end_ns)
+		return M2_BIO_TEMP_AFTER_WAIT;
+	if (be->submit_ns >= il->start_ns)
+		return M2_BIO_TEMP_DURING_WAIT;
+	if (bio_has_overlapping_throtl(c, be, il))
+		return M2_BIO_TEMP_INFLIGHT_OVLP;
+	return M2_BIO_TEMP_BEFORE_WAIT;
+}
+
+/*
+ * Internal helper that evaluates one transaction and optionally records
+ * per-BIO and per-throttle membership masks for deduplication and run-wide
+ * reconciliation.
+ */
+static int evaluate_txn(const struct correlator_m2 *c,
+			const struct txn_record *txn,
+			struct m2_txn_chain_summary *out,
+			uint8_t *bio_matched_mask,
+			uint8_t *throtl_overlap_mask)
+{
+	bool *bio_seen = NULL;
+	bool *throtl_seen = NULL;
+	bool *throtl_nonov_seen = NULL;
+	bool *bypass_seen = NULL;
 
 	if (!c || !txn || !out)
 		return -1;
@@ -435,6 +531,24 @@ int correlator_m2_summarize_txn(const struct correlator_m2 *c,
 		if (txn->waiters[j].has_fsync && txn->waiters[j].fsync.cgroup_id != 0) {
 			out->waiter_cgroup_id = txn->waiters[j].fsync.cgroup_id;
 			break;
+		}
+	}
+
+	if (c->num_bio_events > 0) {
+		bio_seen = calloc(c->num_bio_events, sizeof(*bio_seen));
+		if (!bio_seen)
+			return -1;
+	}
+	if (c->num_throtl_events > 0) {
+		throtl_seen = calloc(c->num_throtl_events, sizeof(*throtl_seen));
+		throtl_nonov_seen = calloc(c->num_throtl_events, sizeof(*throtl_nonov_seen));
+		bypass_seen = calloc(c->num_throtl_events, sizeof(*bypass_seen));
+		if (!throtl_seen || !throtl_nonov_seen || !bypass_seen) {
+			free(bio_seen);
+			free(throtl_seen);
+			free(throtl_nonov_seen);
+			free(bypass_seen);
+			return -1;
 		}
 	}
 
@@ -456,25 +570,44 @@ int correlator_m2_summarize_txn(const struct correlator_m2 *c,
 			out->cross_cgroup_inode = true;
 		}
 
-		/* Correlate Stage 2 BIO submissions for this exact (inode_dev, ino). */
+		if (!inode_link_has_wait_bounds(il)) {
+			out->num_missing_wait_bounds++;
+			continue;
+		}
+
+		/* Correlate Stage 2 BIO submissions for this exact (inode_dev, ino) with wait bounds. */
 		for (size_t b = 0; b < c->num_bio_events; b++) {
 			const struct st_m2_bio_inode_event *be = &c->bio_events[b];
+			enum m2_bio_temporal_class tc;
 
 			if (be->flags & ST_M2_BIO_FLAG_MISSING_INODE)
 				continue;
 			if (be->inode_dev != il->inode_dev || be->ino != il->ino)
 				continue;
 
-			/* Avoid matching BIOs submitted strictly after the inode finish exit. */
-			if (il->end_ns > 0 && be->submit_ns > il->end_ns)
+			tc = classify_bio_for_wait(c, be, il);
+			if (tc == M2_BIO_TEMP_BEFORE_WAIT) {
+				out->num_bio_before_wait++;
+				continue;
+			}
+			if (tc == M2_BIO_TEMP_AFTER_WAIT) {
+				out->num_bio_after_wait++;
+				continue;
+			}
+			if (tc == M2_BIO_TEMP_MISSING_BOUNDS)
 				continue;
 
-			seen_any_bio_for_inode = true;
-			out->num_matched_bios++;
+			if (!bio_seen[b]) {
+				bio_seen[b] = true;
+				out->num_matched_bios++;
+				if (bio_matched_mask)
+					bio_matched_mask[b] = 1;
+			}
 
-			/* Exact bio_seq join to Stage 3 throttle intervals. */
+			/* Exact (bio_seq, bio_ptr) join to Stage 3 throttle intervals. */
 			for (size_t t = 0; t < c->num_throtl_events; t++) {
 				const struct st_m2_throtl_event *te = &c->throtl_events[t];
+				uint64_t ov_ns = 0;
 
 				if (te->outcome == ST_M2_THROTL_OUTCOME_CANCEL_DISK ||
 				    te->outcome == ST_M2_THROTL_OUTCOME_STALE_REUSE)
@@ -485,13 +618,34 @@ int correlator_m2_summarize_txn(const struct correlator_m2 *c,
 					continue;
 
 				if (te->outcome == ST_M2_THROTL_OUTCOME_COMPLETE) {
-					out->num_throtl_complete_bypass++;
+					if (!bypass_seen[t]) {
+						bypass_seen[t] = true;
+						out->num_throtl_complete_bypass++;
+					}
 					continue;
 				}
 
-				/* POP_TG and REENQUEUE are disjoint intervals; sum without double-counting. */
+				if (!throtl_overlaps_wait(te, il, &ov_ns)) {
+					if (!throtl_nonov_seen[t]) {
+						throtl_nonov_seen[t] = true;
+						out->num_throtl_non_overlap++;
+					}
+					continue;
+				}
+
+				/* Deduplicate within this txn summary even if inode repeats in il list. */
+				if (throtl_seen[t])
+					continue;
+				throtl_seen[t] = true;
+				if (throtl_overlap_mask)
+					throtl_overlap_mask[t] = 1;
+
+				out->has_wait_overlap = true;
 				out->num_throtl_intervals++;
 				out->total_throtl_ns += te->duration_ns;
+				out->total_overlap_ns += ov_ns;
+				if (ov_ns > out->max_overlap_ns)
+					out->max_overlap_ns = ov_ns;
 				if (te->duration_ns > out->max_throtl_ns) {
 					out->max_throtl_ns = te->duration_ns;
 					out->throtl_ino = il->ino;
@@ -506,19 +660,145 @@ int correlator_m2_summarize_txn(const struct correlator_m2 *c,
 		}
 	}
 
+	/* Don't count a non-overlapping throttle event if the same event overlapped another il in txn. */
+	if (throtl_seen && throtl_nonov_seen) {
+		for (size_t t = 0; t < c->num_throtl_events; t++) {
+			if (throtl_seen[t] && throtl_nonov_seen[t] && out->num_throtl_non_overlap > 0)
+				out->num_throtl_non_overlap--;
+		}
+	}
+
+	free(bio_seen);
+	free(throtl_seen);
+	free(throtl_nonov_seen);
+	free(bypass_seen);
+
 	if (out->num_valid_inodes == 0) {
 		out->status = M2_CHAIN_INCOMPLETE_NO_INODES;
-	} else if (!seen_any_bio_for_inode) {
+	} else if (out->num_matched_bios == 0) {
 		out->status = M2_CHAIN_PARTIAL_MISSING_LINKS;
 	} else if (out->num_throtl_intervals == 0) {
 		out->status = M2_CHAIN_NO_THROTTLE_OBSERVED;
 	} else if (out->cross_cgroup_inode || out->cross_cgroup_throtl) {
-		out->status = M2_CHAIN_COMPLETE_CROSS_CGROUP;
+		out->status = M2_CHAIN_CORRELATED_CROSS_CGROUP;
 	} else {
-		out->status = M2_CHAIN_COMPLETE_SAME_CGROUP;
+		out->status = M2_CHAIN_CORRELATED_SAME_CGROUP;
 	}
 
 	return 0;
+}
+
+/*
+ * Build a per-transaction end-to-end chain summary connecting frozen M1
+ * txn_record -> Stage 1 (valid_ctx, fs_dev, txn_id, wait bounds) ->
+ * Stage 2 (inode_dev, ino, temporal match) ->
+ * Stage 3 (exact bio_seq + bio_ptr match AND wait-interval overlap).
+ *
+ * Single-transaction calls cannot detect cross-transaction sharing; call
+ * correlator_m2_reconcile() or correlator_m2_print_end_to_end() for run-wide
+ * uniqueness/ambiguity reconciliation.
+ */
+int correlator_m2_summarize_txn(const struct correlator_m2 *c,
+				const struct txn_record *txn,
+				struct m2_txn_chain_summary *out)
+{
+	return evaluate_txn(c, txn, out, NULL, NULL);
+}
+
+int correlator_m2_reconcile(const struct correlator_m2 *c,
+			    const struct correlator *m1,
+			    struct m2_reconciliation *out)
+{
+	size_t *bio_txn_hits = NULL;
+	size_t *throtl_txn_hits = NULL;
+	uint8_t *bio_mask = NULL;
+	uint8_t *throtl_mask = NULL;
+	int rc = 0;
+
+	if (!c || !m1 || !out)
+		return -1;
+
+	memset(out, 0, sizeof(*out));
+	out->total_bio_submits = c->num_bio_events;
+	for (size_t b = 0; b < c->num_bio_events; b++) {
+		if (c->bio_events[b].flags & ST_M2_BIO_FLAG_MISSING_INODE)
+			out->bio_missing_inode++;
+	}
+	for (size_t t = 0; t < c->num_throtl_events; t++) {
+		if (throtl_is_queue_interval(&c->throtl_events[t]))
+			out->total_throtl_intervals++;
+	}
+
+	if (c->num_bio_events > 0) {
+		bio_txn_hits = calloc(c->num_bio_events, sizeof(*bio_txn_hits));
+		bio_mask = calloc(c->num_bio_events, sizeof(*bio_mask));
+		if (!bio_txn_hits || !bio_mask) {
+			rc = -1;
+			goto out_free;
+		}
+	}
+	if (c->num_throtl_events > 0) {
+		throtl_txn_hits = calloc(c->num_throtl_events, sizeof(*throtl_txn_hits));
+		throtl_mask = calloc(c->num_throtl_events, sizeof(*throtl_mask));
+		if (!throtl_txn_hits || !throtl_mask) {
+			rc = -1;
+			goto out_free;
+		}
+	}
+
+	for (size_t i = 0; i < m1->num_txns; i++) {
+		const struct txn_record *txn = &m1->txns[i];
+		struct m2_txn_chain_summary sum;
+
+		if (txn->num_waiters == 0)
+			continue;
+
+		if (bio_mask)
+			memset(bio_mask, 0, c->num_bio_events * sizeof(*bio_mask));
+		if (throtl_mask)
+			memset(throtl_mask, 0, c->num_throtl_events * sizeof(*throtl_mask));
+
+		if (evaluate_txn(c, txn, &sum, bio_mask, throtl_mask) != 0) {
+			rc = -1;
+			goto out_free;
+		}
+
+		for (size_t b = 0; b < c->num_bio_events; b++) {
+			if (bio_mask[b])
+				bio_txn_hits[b]++;
+		}
+		for (size_t t = 0; t < c->num_throtl_events; t++) {
+			if (throtl_mask[t])
+				throtl_txn_hits[t]++;
+		}
+	}
+
+	for (size_t b = 0; b < c->num_bio_events; b++) {
+		if (bio_txn_hits[b] == 0)
+			out->bio_unassigned++;
+		else if (bio_txn_hits[b] == 1)
+			out->bio_unique_txn++;
+		else
+			out->bio_shared_ambiguous++;
+	}
+
+	for (size_t t = 0; t < c->num_throtl_events; t++) {
+		if (!throtl_is_queue_interval(&c->throtl_events[t]))
+			continue;
+		if (throtl_txn_hits[t] == 0)
+			out->throtl_unassigned++;
+		else if (throtl_txn_hits[t] == 1)
+			out->throtl_unique_txn++;
+		else
+			out->throtl_shared_ambiguous++;
+	}
+
+out_free:
+	free(bio_txn_hits);
+	free(throtl_txn_hits);
+	free(bio_mask);
+	free(throtl_mask);
+	return rc;
 }
 
 void correlator_m2_print_end_to_end(const struct correlator_m2 *c,
@@ -526,59 +806,163 @@ void correlator_m2_print_end_to_end(const struct correlator_m2 *c,
 				    const struct st_m2_counters *bpf_cnt)
 {
 	char devbuf[32];
-	size_t n_cross = 0, n_same = 0, n_nothrotl = 0, n_partial = 0, n_noino = 0;
+	size_t n_cross = 0, n_same = 0, n_ambig = 0, n_nothrotl = 0, n_partial = 0, n_noino = 0;
+	struct m2_reconciliation rec = {};
+	size_t *bio_txn_hits = NULL;
+	size_t *throtl_txn_hits = NULL;
+	uint8_t *bio_mask = NULL;
+	uint8_t *throtl_mask = NULL;
 
 	correlator_m2_print_report(c, bpf_cnt);
 
 	if (!m1)
 		return;
 
+	correlator_m2_reconcile(c, m1, &rec);
+
+	if (c->num_bio_events > 0) {
+		bio_txn_hits = calloc(c->num_bio_events, sizeof(*bio_txn_hits));
+		bio_mask = calloc(c->num_bio_events, sizeof(*bio_mask));
+	}
+	if (c->num_throtl_events > 0) {
+		throtl_txn_hits = calloc(c->num_throtl_events, sizeof(*throtl_txn_hits));
+		throtl_mask = calloc(c->num_throtl_events, sizeof(*throtl_mask));
+	}
+
+	/* First pass: compute run-wide txn hit counts per unique BIO and throttle event. */
+	if (bio_txn_hits && bio_mask && throtl_txn_hits && throtl_mask) {
+		for (size_t i = 0; i < m1->num_txns; i++) {
+			const struct txn_record *txn = &m1->txns[i];
+			struct m2_txn_chain_summary sum;
+
+			if (txn->num_waiters == 0)
+				continue;
+			memset(bio_mask, 0, c->num_bio_events * sizeof(*bio_mask));
+			memset(throtl_mask, 0, c->num_throtl_events * sizeof(*throtl_mask));
+			if (evaluate_txn(c, txn, &sum, bio_mask, throtl_mask) != 0)
+				continue;
+			for (size_t b = 0; b < c->num_bio_events; b++)
+				if (bio_mask[b])
+					bio_txn_hits[b]++;
+			for (size_t t = 0; t < c->num_throtl_events; t++)
+				if (throtl_mask[t])
+					throtl_txn_hits[t]++;
+		}
+	}
+
 	printf("\n=============== End-to-End Dependency Chains (M1 + M2) ================\n");
+	printf("Run-wide reconciliation [OBSERVED/CORRELATED]:\n");
+	printf("  Unique BIO submits      : total=%zu unique_txn=%zu shared_ambig=%zu unassigned=%zu (missing_inode=%zu)\n",
+	       rec.total_bio_submits, rec.bio_unique_txn, rec.bio_shared_ambiguous,
+	       rec.bio_unassigned, rec.bio_missing_inode);
+	printf("  Unique throttle intvls  : total=%zu unique_txn=%zu shared_ambig=%zu unassigned=%zu\n",
+	       rec.total_throtl_intervals, rec.throtl_unique_txn, rec.throtl_shared_ambiguous,
+	       rec.throtl_unassigned);
+	if (rec.total_throtl_intervals != rec.throtl_unique_txn + rec.throtl_shared_ambiguous + rec.throtl_unassigned ||
+	    rec.total_bio_submits != rec.bio_unique_txn + rec.bio_shared_ambiguous + rec.bio_unassigned) {
+		printf("  [UNKNOWN] Reconciliation mismatch detected!\n");
+	}
+	printf("  Note: ext4_journal_finish_inode_data_buffers() waits on inode folio writeback\n"
+	       "        (no txn_id tag on struct bio); multi-txn overlapping BIOs/intervals are\n"
+	       "        explicitly classified AMBIGUOUS_OVERLAP rather than double-counted as unique.\n");
+
 	for (size_t i = 0; i < m1->num_txns; i++) {
 		const struct txn_record *txn = &m1->txns[i];
 		struct m2_txn_chain_summary sum;
 
 		if (txn->num_waiters == 0)
 			continue;
-		if (correlator_m2_summarize_txn(c, txn, &sum) != 0)
+		if (bio_mask)
+			memset(bio_mask, 0, c->num_bio_events * sizeof(*bio_mask));
+		if (throtl_mask)
+			memset(throtl_mask, 0, c->num_throtl_events * sizeof(*throtl_mask));
+		if (evaluate_txn(c, txn, &sum, bio_mask, throtl_mask) != 0)
 			continue;
 
+		if (bio_txn_hits && bio_mask) {
+			for (size_t b = 0; b < c->num_bio_events; b++) {
+				if (!bio_mask[b])
+					continue;
+				if (bio_txn_hits[b] == 1)
+					sum.num_unique_bios++;
+				else if (bio_txn_hits[b] > 1) {
+					sum.num_shared_bios++;
+					sum.has_shared_ambiguous = true;
+				}
+			}
+		}
+		if (throtl_txn_hits && throtl_mask) {
+			for (size_t t = 0; t < c->num_throtl_events; t++) {
+				if (!throtl_mask[t])
+					continue;
+				if (throtl_txn_hits[t] == 1)
+					sum.num_unique_throtl_intervals++;
+				else if (throtl_txn_hits[t] > 1) {
+					sum.num_shared_throtl_intervals++;
+					sum.has_shared_ambiguous = true;
+				}
+			}
+		}
+
+		if (sum.has_wait_overlap && sum.has_shared_ambiguous)
+			sum.status = M2_CHAIN_AMBIGUOUS_OVERLAP;
+
 		switch (sum.status) {
-		case M2_CHAIN_COMPLETE_CROSS_CGROUP: n_cross++; break;
-		case M2_CHAIN_COMPLETE_SAME_CGROUP:  n_same++; break;
-		case M2_CHAIN_NO_THROTTLE_OBSERVED:  n_nothrotl++; break;
-		case M2_CHAIN_PARTIAL_MISSING_LINKS: n_partial++; break;
-		case M2_CHAIN_INCOMPLETE_NO_INODES:  n_noino++; break;
+		case M2_CHAIN_CORRELATED_CROSS_CGROUP: n_cross++; break;
+		case M2_CHAIN_CORRELATED_SAME_CGROUP:  n_same++; break;
+		case M2_CHAIN_AMBIGUOUS_OVERLAP:       n_ambig++; break;
+		case M2_CHAIN_NO_THROTTLE_OBSERVED:    n_nothrotl++; break;
+		case M2_CHAIN_PARTIAL_MISSING_LINKS:   n_partial++; break;
+		case M2_CHAIN_INCOMPLETE_NO_INODES:    n_noino++; break;
 		}
 
 		format_dev(sum.dev, devbuf, sizeof(devbuf));
 		printf("\nTxn (dev=%s, tid=%u, epoch=%u) -> %s\n",
 		       devbuf, sum.txn_id, sum.epoch, chain_status_str(sum.status));
 		printf("  [OBSERVED]   waiters=%zu waiter_cg=%" PRIu64
-		       " valid_inodes=%zu invalid_inodes=%zu\n",
+		       " valid_inodes=%zu invalid_inodes=%zu missing_wait_bounds=%zu\n",
 		       sum.num_waiters, sum.waiter_cgroup_id,
-		       sum.num_valid_inodes, sum.num_invalid_inodes);
-		printf("  [CORRELATED] matched_bios=%zu throtl_intervals=%zu complete_bypass=%zu\n",
-		       sum.num_matched_bios, sum.num_throtl_intervals,
+		       sum.num_valid_inodes, sum.num_invalid_inodes,
+		       sum.num_missing_wait_bounds);
+		printf("  [CORRELATED] matched_bios=%zu (unique=%zu shared=%zu)"
+		       " rejected_before=%zu rejected_after=%zu\n",
+		       sum.num_matched_bios, sum.num_unique_bios, sum.num_shared_bios,
+		       sum.num_bio_before_wait, sum.num_bio_after_wait);
+		printf("  [CORRELATED] overlap_intervals=%zu (unique=%zu shared=%zu)"
+		       " non_overlap=%zu complete_bypass=%zu\n",
+		       sum.num_throtl_intervals, sum.num_unique_throtl_intervals,
+		       sum.num_shared_throtl_intervals, sum.num_throtl_non_overlap,
 		       sum.num_throtl_complete_bypass);
 		if (sum.num_throtl_intervals > 0) {
-			printf("  [OBSERVED]   throtl_sum=%.3fms throtl_max=%.3fms"
+			printf("  [OBSERVED]   overlap_sum=%.3fms overlap_max=%.3fms"
+			       " full_throtl_sum=%.3fms full_throtl_max=%.3fms"
 			       " throtl_ino=%" PRIu64 " throtl_cg=%" PRIu64 "\n",
+			       (double)sum.total_overlap_ns / 1e6,
+			       (double)sum.max_overlap_ns / 1e6,
 			       (double)sum.total_throtl_ns / 1e6,
 			       (double)sum.max_throtl_ns / 1e6,
 			       sum.throtl_ino, sum.throtl_cgroup_id);
 		}
-		if (sum.status == M2_CHAIN_COMPLETE_CROSS_CGROUP) {
-			printf("  [INFERRED]   Cross-cgroup dependency chain observed on shared txn"
-			       " (requires control comparison before asserting causation).\n");
+		if (sum.status == M2_CHAIN_AMBIGUOUS_OVERLAP) {
+			printf("  [AMBIGUOUS]  Wait-overlapping BIO/throttle intervals are shared across >= 2 txns;\n"
+			       "               exact per-txn BIO ownership is not proven without txn_id on struct bio.\n");
+		} else if (sum.status == M2_CHAIN_CORRELATED_CROSS_CGROUP) {
+			printf("  [INFERRED]   Cross-cgroup wait-overlapping throttle correlation on this txn\n"
+			       "               (BIO-to-wait ownership inferred from inode+overlap, not directly tagged).\n");
 		} else if (sum.status == M2_CHAIN_PARTIAL_MISSING_LINKS ||
 			   sum.status == M2_CHAIN_INCOMPLETE_NO_INODES) {
 			printf("  [UNKNOWN]    Missing link(s); no causal link asserted.\n");
 		}
 	}
 
-	printf("\nChain summary: cross_cg=%zu same_cg=%zu no_throtl=%zu partial=%zu no_inodes=%zu\n",
-	       n_cross, n_same, n_nothrotl, n_partial, n_noino);
+	free(bio_txn_hits);
+	free(throtl_txn_hits);
+	free(bio_mask);
+	free(throtl_mask);
+
+	printf("\nChain summary: correlated_cross_cg=%zu correlated_same_cg=%zu"
+	       " ambiguous_overlap=%zu no_throtl=%zu partial=%zu no_inodes=%zu\n",
+	       n_cross, n_same, n_ambig, n_nothrotl, n_partial, n_noino);
 	printf("=======================================================================\n");
 }
 
