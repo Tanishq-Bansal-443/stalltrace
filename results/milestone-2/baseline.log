@@ -1,0 +1,540 @@
+StallTrace Milestone 2 (M1+M2) running... (timed run)
+[M2_BIO_INODE] bio=0xffff8e17cc2c8100 seq=1 prev_seq=0 bdev=7:2 sector=18434 size=16384 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17945fb100 seq=2 prev_seq=0 bdev=7:2 sector=17954 size=245760 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1790571f00 seq=3 prev_seq=0 bdev=7:2 sector=19458 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcd3300 seq=4 prev_seq=0 bdev=7:2 sector=20482 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=2 phase=1 ts=14993956029034 pid=34666 buffers=7 sync=0
+[PHASE] dev=0:1794 tid=2 phase=2 ts=14993956034851 pid=34666 buffers=7 sync=0
+[PHASE] dev=0:1794 tid=2 phase=3 ts=14993956041297 pid=34666 buffers=7 sync=0
+[PHASE] dev=0:1794 tid=2 phase=4 ts=14993956046227 pid=34666 buffers=7 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=2 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_INODE_FINISH] fs_dev=7:2 tid=2 idev=7:2 ino=14 wb_blkcg=32425 wb_memcg=32425 task_cg=1 dur=0.003ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=2 depth=1 dur=0.019ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=2 handles=13 blocks=7 logged=9
+[PHASE] dev=0:1794 tid=2 phase=5 ts=14993956488624 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=2 dur=0.569ms ret=0 seq_in=1 seq_out=2
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=2 dur=0.581ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.850ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1add60d400 seq=5 prev_seq=0 bdev=7:2 sector=21506 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1aa6d5ae00 seq=6 prev_seq=0 bdev=7:2 sector=22018 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcd2900 seq=7 prev_seq=0 bdev=7:2 sector=22530 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1a280ba900 seq=8 prev_seq=0 bdev=7:2 sector=23042 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1aa6d5bc00 seq=9 prev_seq=0 bdev=7:2 sector=23554 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1785703200 seq=10 prev_seq=0 bdev=7:2 sector=24066 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ab01eba00 seq=11 prev_seq=0 bdev=7:2 sector=24578 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ab4f3b700 seq=12 prev_seq=0 bdev=7:2 sector=20490 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=3 phase=1 ts=14994307435737 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=3 phase=2 ts=14994307445480 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=3 phase=3 ts=14994307454264 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=3 phase=4 ts=14994307459351 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=3 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_INODE_FINISH] fs_dev=7:2 tid=3 idev=7:2 ino=14 wb_blkcg=32425 wb_memcg=32425 task_cg=1 dur=0.002ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=3 depth=1 dur=0.017ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=3 handles=16 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=3 phase=5 ts=14994307902047 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=3 dur=0.620ms ret=0 seq_in=2 seq_out=3
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=3 dur=0.627ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.024ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178f726c00 seq=13 prev_seq=0 bdev=7:2 sector=25090 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e179aca9100 seq=14 prev_seq=0 bdev=7:2 sector=25602 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1a280ba900 seq=15 prev_seq=0 bdev=7:2 sector=26114 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcd2900 seq=16 prev_seq=0 bdev=7:2 sector=26626 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1aa6d5ae00 seq=17 prev_seq=0 bdev=7:2 sector=27138 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1add60d400 seq=18 prev_seq=0 bdev=7:2 sector=27650 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ab278ad00 seq=19 prev_seq=0 bdev=7:2 sector=28162 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcc5000 seq=20 prev_seq=0 bdev=7:2 sector=20498 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=4 phase=1 ts=14994658711108 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=4 phase=2 ts=14994658717966 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=4 phase=3 ts=14994658725327 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=4 phase=4 ts=14994658729486 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=4 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_INODE_FINISH] fs_dev=7:2 tid=4 idev=7:2 ino=14 wb_blkcg=32425 wb_memcg=32425 task_cg=1 dur=0.001ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=4 depth=1 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=4 handles=16 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=4 phase=5 ts=14994659241841 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=4 dur=0.676ms ret=0 seq_in=3 seq_out=4
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=4 dur=0.687ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.955ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1aa6d5bf00 seq=21 prev_seq=0 bdev=7:2 sector=28674 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cc313400 seq=22 prev_seq=0 bdev=7:2 sector=29186 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17945fb100 seq=23 prev_seq=0 bdev=7:2 sector=29698 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cc2c8100 seq=24 prev_seq=0 bdev=7:2 sector=30210 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcd3300 seq=25 prev_seq=0 bdev=7:2 sector=30722 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1ae3654000 seq=26 prev_seq=0 bdev=7:2 sector=31234 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dccd500 seq=27 prev_seq=0 bdev=7:2 sector=31746 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178fa63e00 seq=28 prev_seq=0 bdev=7:2 sector=20506 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=5 phase=1 ts=14995009968981 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=5 phase=2 ts=14995009975848 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=5 phase=3 ts=14995009982994 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=5 phase=4 ts=14995009987239 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=5 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_INODE_FINISH] fs_dev=7:2 tid=5 idev=7:2 ino=14 wb_blkcg=32425 wb_memcg=32425 task_cg=1 dur=0.001ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=5 depth=1 dur=0.014ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=5 handles=16 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=5 phase=5 ts=14995010573215 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=5 dur=0.756ms ret=0 seq_in=4 seq_out=5
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=5 dur=0.768ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.088ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1ab01ea400 seq=29 prev_seq=0 bdev=7:2 sector=32258 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1785703a00 seq=30 prev_seq=0 bdev=7:2 sector=32770 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cbb1d400 seq=31 prev_seq=0 bdev=7:2 sector=33282 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1a339ed800 seq=32 prev_seq=0 bdev=7:2 sector=33794 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cc2c8700 seq=33 prev_seq=0 bdev=7:2 sector=34306 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17cc2daf00 seq=34 prev_seq=0 bdev=7:2 sector=34818 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e178dcd2e00 seq=35 prev_seq=0 bdev=7:2 sector=19970 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=6 phase=1 ts=14995361919289 pid=34666 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=6 phase=2 ts=14995361930231 pid=34666 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=6 phase=3 ts=14995361938730 pid=34666 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=6 phase=4 ts=14995361944179 pid=34666 buffers=4 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=6 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_INODE_FINISH] fs_dev=7:2 tid=6 idev=7:2 ino=14 wb_blkcg=32425 wb_memcg=32425 task_cg=1 dur=0.031ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=6 depth=1 dur=0.048ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=6 handles=14 blocks=4 logged=6
+[PHASE] dev=0:1794 tid=6 phase=5 ts=14995362685336 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=6 dur=0.988ms ret=0 seq_in=5 seq_out=6
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=6 dur=1.002ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.361ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1795427900 seq=36 prev_seq=0 bdev=7:2 sector=35330 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e17945fb800 seq=37 prev_seq=0 bdev=7:2 sector=35842 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e18f7a5e000 seq=38 prev_seq=0 bdev=7:2 sector=36354 size=262144 idev=7:2 ino=14 wb_blkcg=32425 bio_blkcg=32425 flags=0x1c
+[M2_BIO_INODE] bio=0xffff8e1790571f00 seq=39 prev_seq=0 bdev=7:2 sector=19978 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=7 phase=1 ts=14995713945221 pid=34666 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=7 phase=2 ts=14995713953518 pid=34666 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=7 phase=3 ts=14995713961355 pid=34666 buffers=4 sync=0
+[PHASE] dev=0:1794 tid=7 phase=4 ts=14995713966217 pid=34666 buffers=4 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=7 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_INODE_FINISH] fs_dev=7:2 tid=7 idev=7:2 ino=14 wb_blkcg=32425 wb_memcg=32425 task_cg=1 dur=0.002ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=7 depth=1 dur=0.016ms ret=0 cb=1 list_empty=0 traversed=2 trunc=0 read_err=0 raw_cnt=2 iflags[0]=0x6 iflags[1]=0x6
+[STATS] dev=0:1794 tid=7 handles=8 blocks=4 logged=6
+[PHASE] dev=0:1794 tid=7 phase=5 ts=14995714644922 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=7 dur=0.857ms ret=0 seq_in=6 seq_out=7
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=7 dur=0.870ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.243ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e17961afe00 seq=40 prev_seq=0 bdev=7:2 sector=19986 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=8 phase=1 ts=14996066149239 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=8 phase=2 ts=14996066159417 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=8 phase=3 ts=14996066166851 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=8 phase=4 ts=14996066171262 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=8 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=8 depth=1 dur=0.014ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=8 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=8 phase=5 ts=14996066776983 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=8 dur=0.783ms ret=0 seq_in=7 seq_out=8
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=8 dur=0.848ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.391ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e18f7a5fa00 seq=41 prev_seq=0 bdev=7:2 sector=19994 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=9 phase=1 ts=14996417801487 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=9 phase=2 ts=14996417810841 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=9 phase=3 ts=14996417818485 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=9 phase=4 ts=14996417823045 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=9 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=9 depth=1 dur=0.016ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=9 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=9 phase=5 ts=14996418296741 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=9 dur=0.656ms ret=0 seq_in=8 seq_out=9
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=9 dur=0.669ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.049ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1ab8359800 seq=42 prev_seq=0 bdev=7:2 sector=20002 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=10 phase=1 ts=14996769037122 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=10 phase=2 ts=14996769041749 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=10 phase=3 ts=14996769048473 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=10 phase=4 ts=14996769052443 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=10 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=10 depth=1 dur=0.014ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=10 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=10 phase=5 ts=14996769423894 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=10 dur=0.479ms ret=0 seq_in=9 seq_out=10
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=10 dur=0.484ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.778ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e17961aeb00 seq=43 prev_seq=0 bdev=7:2 sector=20010 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=11 phase=1 ts=14997120832528 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=11 phase=2 ts=14997120844955 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=11 phase=3 ts=14997120853458 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=11 phase=4 ts=14997120858667 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=11 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.007ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=11 depth=1 dur=0.019ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=11 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=11 phase=5 ts=14997121390352 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=11 dur=0.714ms ret=0 seq_in=10 seq_out=11
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=11 dur=0.723ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.154ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e19fa4b6400 seq=44 prev_seq=0 bdev=7:2 sector=20018 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=12 phase=1 ts=14997472750672 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=12 phase=2 ts=14997472760692 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=12 phase=3 ts=14997472768530 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=12 phase=4 ts=14997472773002 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=12 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=12 depth=1 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=12 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=12 phase=5 ts=14997473388985 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=12 dur=0.795ms ret=0 seq_in=11 seq_out=12
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=12 dur=0.803ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.236ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1793911400 seq=45 prev_seq=0 bdev=7:2 sector=20026 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=13 phase=1 ts=14997824141813 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=13 phase=2 ts=14997824149450 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=13 phase=3 ts=14997824156623 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=13 phase=4 ts=14997824161223 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=13 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=13 depth=1 dur=0.014ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=13 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=13 phase=5 ts=14997824665420 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=13 dur=0.688ms ret=0 seq_in=12 seq_out=13
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=13 dur=0.695ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.977ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e17961af900 seq=46 prev_seq=0 bdev=7:2 sector=20034 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=14 phase=1 ts=14998175793330 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=14 phase=2 ts=14998175804333 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=14 phase=3 ts=14998175813521 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=14 phase=4 ts=14998175818790 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=14 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=14 depth=1 dur=0.017ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=14 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=14 phase=5 ts=14998176373886 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=14 dur=0.741ms ret=0 seq_in=13 seq_out=14
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=14 dur=0.749ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.144ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e17961aef00 seq=47 prev_seq=0 bdev=7:2 sector=20042 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=15 phase=1 ts=14998527591471 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=15 phase=2 ts=14998527599448 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=15 phase=3 ts=14998527607246 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=15 phase=4 ts=14998527612364 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=15 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=15 depth=1 dur=0.014ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=15 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=15 phase=5 ts=14998528019582 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=15 dur=0.545ms ret=0 seq_in=14 seq_out=15
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=15 dur=0.552ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.878ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178dc87700 seq=48 prev_seq=0 bdev=7:2 sector=20050 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=16 phase=1 ts=14998878896523 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=16 phase=2 ts=14998878905487 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=16 phase=3 ts=14998878912899 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=16 phase=4 ts=14998878917528 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=16 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=16 depth=1 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=16 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=16 phase=5 ts=14998879573933 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=16 dur=0.825ms ret=0 seq_in=15 seq_out=16
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=16 dur=0.832ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.140ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1790570900 seq=49 prev_seq=0 bdev=7:2 sector=20058 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=17 phase=1 ts=14999230912977 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=17 phase=2 ts=14999230924670 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=17 phase=3 ts=14999230933146 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=17 phase=4 ts=14999230938290 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=17 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=17 depth=1 dur=0.017ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=17 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=17 phase=5 ts=14999231713882 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=17 dur=0.973ms ret=0 seq_in=16 seq_out=17
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=17 dur=0.981ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.359ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1794a00300 seq=50 prev_seq=0 bdev=7:2 sector=20066 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=18 phase=1 ts=14999582702697 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=18 phase=2 ts=14999582711112 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=18 phase=3 ts=14999582718091 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=18 phase=4 ts=14999582722356 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=18 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=18 depth=1 dur=0.013ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=18 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=18 phase=5 ts=14999583097563 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=18 dur=0.592ms ret=0 seq_in=17 seq_out=18
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=18 dur=0.603ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.972ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e1790c28300 seq=51 prev_seq=0 bdev=7:2 sector=20074 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=19 phase=1 ts=14999934265316 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=19 phase=2 ts=14999934275705 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=19 phase=3 ts=14999934284209 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=19 phase=4 ts=14999934289393 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=19 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=19 depth=1 dur=0.015ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=19 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=19 phase=5 ts=14999934780881 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=19 dur=0.676ms ret=0 seq_in=18 seq_out=19
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=19 dur=0.684ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=0.976ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178dc86e00 seq=52 prev_seq=0 bdev=7:2 sector=20082 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=20 phase=1 ts=15000285987162 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=20 phase=2 ts=15000285995864 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=20 phase=3 ts=15000286026711 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=20 phase=4 ts=15000286031767 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=20 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.006ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=20 depth=1 dur=0.016ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=20 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=20 phase=5 ts=15000286644721 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=20 dur=0.828ms ret=0 seq_in=19 seq_out=20
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=20 dur=0.839ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.145ms ret=0 outcome=1 fc_res=0
+[M2_BIO_INODE] bio=0xffff8e178dc87700 seq=53 prev_seq=0 bdev=7:2 sector=20090 size=4096 idev=7:2 ino=13 wb_blkcg=32405 bio_blkcg=32405 flags=0x1c
+[PHASE] dev=0:1794 tid=21 phase=1 ts=15000637794474 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=21 phase=2 ts=15000637807920 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=21 phase=3 ts=15000637815632 pid=34666 buffers=3 sync=0
+[PHASE] dev=0:1794 tid=21 phase=4 ts=15000637820146 pid=34666 buffers=3 sync=0
+[M2_INODE_FINISH] fs_dev=7:2 tid=21 idev=7:2 ino=13 wb_blkcg=32405 wb_memcg=32405 task_cg=1 dur=0.005ms ret=0 flags=0xc valid=1
+[M2_TXN_FINISH] dev=7:2 tid=21 depth=1 dur=0.016ms ret=0 cb=1 list_empty=0 traversed=1 trunc=0 read_err=0 raw_cnt=1 iflags[0]=0x6
+[STATS] dev=0:1794 tid=21 handles=2 blocks=3 logged=5
+[PHASE] dev=0:1794 tid=21 phase=5 ts=15000638604839 pid=34666 buffers=0 sync=0
+[TXN_WAIT] pid=34753 tid=34753 dev=0:1794 tid=21 dur=0.936ms ret=0 seq_in=20 seq_out=21
+[FAST_COMMIT] pid=34753 tid=34753 dev=0:1794 tid=21 dur=0.944ms ret=0 nblks=0 reason=-1 flags=0x0
+[FSYNC] pid=34753 tid=34753 comm=python3 dev=0:1794 ino=13 datasync=0 dur=1.379ms ret=0 outcome=1 fc_res=0
+
+==================== StallTrace Milestone 1 Report ====================
+Total ringbuf events : 180
+Dropped events (BPF) : 0
+Unknown events       : 0
+Observed fsyncs      : 20
+  - Full JBD2 wait   : 20
+  - Fast Commit (perf): 0
+  - FC -> JBD2 fallb : 0
+  - FC no-op         : 0
+  - FC failed        : 0
+  - FC incomplete    : 0
+  - Already committed: 0
+  - No txn wait      : 0
+  - Ambiguous        : 0
+
+--- Per-Transaction Diagnostic Summary (20 transactions) ---
+
+Txn (dev=0:1794, tid=2, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.460 ms | lock->flush: 0.006 ms | flush->log: 0.005 ms | log->end: 0.442 ms
+  JBD2 stats: handles=13 blocks=7 logged=9 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=0.850ms txn_wait=0.569ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=3, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.466 ms | lock->flush: 0.009 ms | flush->log: 0.005 ms | log->end: 0.443 ms
+  JBD2 stats: handles=16 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.024ms txn_wait=0.620ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=4, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.531 ms | lock->flush: 0.007 ms | flush->log: 0.004 ms | log->end: 0.512 ms
+  JBD2 stats: handles=16 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=0.955ms txn_wait=0.676ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=5, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.604 ms | lock->flush: 0.007 ms | flush->log: 0.004 ms | log->end: 0.586 ms
+  JBD2 stats: handles=16 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.088ms txn_wait=0.756ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=6, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.766 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.741 ms
+  JBD2 stats: handles=14 blocks=4 logged=6 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.361ms txn_wait=0.988ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=7, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.700 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.679 ms
+  JBD2 stats: handles=8 blocks=4 logged=6 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.243ms txn_wait=0.857ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=8, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.628 ms | lock->flush: 0.007 ms | flush->log: 0.004 ms | log->end: 0.606 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.391ms txn_wait=0.783ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=9, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.495 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.474 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.049ms txn_wait=0.656ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=10, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.387 ms | lock->flush: 0.007 ms | flush->log: 0.004 ms | log->end: 0.371 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=0.778ms txn_wait=0.479ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=11, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.558 ms | lock->flush: 0.009 ms | flush->log: 0.005 ms | log->end: 0.532 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.154ms txn_wait=0.714ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=12, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.638 ms | lock->flush: 0.008 ms | flush->log: 0.004 ms | log->end: 0.616 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.236ms txn_wait=0.795ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=13, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.524 ms | lock->flush: 0.007 ms | flush->log: 0.005 ms | log->end: 0.504 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=0.977ms txn_wait=0.688ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=14, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.581 ms | lock->flush: 0.009 ms | flush->log: 0.005 ms | log->end: 0.555 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.144ms txn_wait=0.741ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=15, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.428 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.407 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=0.878ms txn_wait=0.545ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=16, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.677 ms | lock->flush: 0.007 ms | flush->log: 0.005 ms | log->end: 0.656 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.140ms txn_wait=0.825ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=17, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.801 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.776 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.359ms txn_wait=0.973ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=18, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.395 ms | lock->flush: 0.007 ms | flush->log: 0.004 ms | log->end: 0.375 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=0.972ms txn_wait=0.592ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=19, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.516 ms | lock->flush: 0.009 ms | flush->log: 0.005 ms | log->end: 0.491 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=0.976ms txn_wait=0.676ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=20, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.658 ms | lock->flush: 0.031 ms | flush->log: 0.005 ms | log->end: 0.613 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=0)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.145ms txn_wait=0.828ms wait_ret=0 fsync_ret=0
+
+Txn (dev=0:1794, tid=21, epoch=0):
+  Lifecycle [OBSERVED]: start=yes locking=yes flushing=yes logging=yes end=yes
+  Commit total: 0.810 ms | lock->flush: 0.008 ms | flush->log: 0.005 ms | log->end: 0.785 ms
+  JBD2 stats: handles=2 blocks=3 logged=5 (jiffies: wait=0 flush=0 log=1)
+  Waiters (1):
+    - pid=34753 tid=34753 comm=python3         cgroup=32405 ino=13 datasync=0 fsync=1.379ms txn_wait=0.936ms wait_ret=0 fsync_ret=0
+=======================================================================
+
+==================== StallTrace Milestone 2 Report ====================
+Total M2 events      : 99
+Unknown M2 events    : 0
+Dropped events (BPF) : 0
+BPF inode errors     : missing_ctx=0 missing_inode=0 ctx_overflow=0 cb_overflow=0 map_fail=0 orphan_exit=0
+BPF txn ctx errors   : overflow=0 map_fail=0 orphan_exit=0
+Stage 1 [OBSERVED]   : txn_finishes=20 inode_finishes=26 valid_links=26
+Stage 1 list diag    : has_cb=20 no_cb=0 list_empty=0 list_nonempty=20 traversed=26 trunc=0 read_err=0
+Stage 1 gaps         : missing_ctx=0 missing_inode=0 dev_mismatch=0 tid_mismatch=0 ctx_overflow=0
+Stage 2 [OBSERVED]   : bio_submits=53
+Stage 2 gaps         : missing_inode=0 overwrite=0 map_fail=0
+BPF bio info         : bio_noop_null=0
+BPF bio errors       : missing_inode=0 overwrite=0 map_fail=0
+Stage 3 [OBSERVED]   : pop_tg=0 reenqueue=0 complete_bypass=0 cancel_disk=0 stale_reuse=0 unmapped_bio=0
+BPF throtl counters  : enqueues=0 enq_mapped=0 tg_pops=0 top_level_pops=0 pop_unmatched=0 reenqueue=0 complete_bypass=0 cancel=0 stale_cleaned=53 stale_on_submit=0 stale_on_enqueue=0 map_fail=0
+=======================================================================
+
+=============== End-to-End Dependency Chains (M1 + M2) ================
+
+Txn (dev=7:2, tid=2, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=2 invalid_inodes=0
+  [CORRELATED] matched_bios=4 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=3, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=2 invalid_inodes=0
+  [CORRELATED] matched_bios=12 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=4, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=2 invalid_inodes=0
+  [CORRELATED] matched_bios=20 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=5, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=2 invalid_inodes=0
+  [CORRELATED] matched_bios=28 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=6, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=2 invalid_inodes=0
+  [CORRELATED] matched_bios=35 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=7, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=2 invalid_inodes=0
+  [CORRELATED] matched_bios=39 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=8, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=7 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=9, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=8 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=10, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=9 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=11, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=10 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=12, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=11 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=13, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=12 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=14, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=13 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=15, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=14 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=16, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=15 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=17, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=16 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=18, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=17 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=19, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=18 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=20, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=19 throtl_intervals=0 complete_bypass=0
+
+Txn (dev=7:2, tid=21, epoch=0) -> NO_THROTTLE_OBSERVED
+  [OBSERVED]   waiters=1 waiter_cg=32405 valid_inodes=1 invalid_inodes=0
+  [CORRELATED] matched_bios=20 throtl_intervals=0 complete_bypass=0
+
+Chain summary: cross_cg=0 same_cg=0 no_throtl=20 partial=0 no_inodes=0
+=======================================================================

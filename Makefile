@@ -15,6 +15,15 @@ BIN       := $(BUILD_DIR)/stalltrace
 BENCH_BIN := $(BUILD_DIR)/fsync_bench
 TEST_BIN  := $(BUILD_DIR)/test_correlator
 
+SRC_BPF_M2  := src/bpf/m2_causality.bpf.c
+SRC_USER_M2 := src/userspace/main_m2.c
+SRC_CORR_M2 := src/userspace/correlator_m2.c
+SRC_TEST_M2 := tests/test_correlator_m2.c
+BPF_OBJ_M2  := $(BUILD_DIR)/m2_causality.bpf.o
+SKEL_H_M2   := $(BUILD_DIR)/m2_causality.skel.h
+BIN_M2      := $(BUILD_DIR)/stalltrace_m2
+TEST_BIN_M2 := $(BUILD_DIR)/test_correlator_m2
+
 CLANG     ?= clang
 BPFTOOL   ?= bpftool
 CC        ?= gcc
@@ -45,10 +54,11 @@ help:
 check:
 	./scripts/check-env.sh
 
-build: $(BIN) $(BENCH_BIN) $(TEST_BIN)
+build: $(BIN) $(BENCH_BIN) $(TEST_BIN) $(BIN_M2) $(TEST_BIN_M2)
 
-test: $(TEST_BIN)
+test: $(TEST_BIN) $(TEST_BIN_M2)
 	./$(TEST_BIN)
+	./$(TEST_BIN_M2)
 
 $(VMLINUX_H): /sys/kernel/btf/vmlinux
 	@mkdir -p $(BUILD_DIR)
@@ -71,6 +81,24 @@ $(BENCH_BIN): $(SRC_BENCH)
 $(TEST_BIN): $(SRC_TEST) $(SRC_CORR) src/userspace/correlator.h src/common/events.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) -g -O2 -Wall -Wextra -Werror -Isrc/common -Isrc/userspace $(SRC_TEST) $(SRC_CORR) -o $@
+
+$(BPF_OBJ_M2): $(SRC_BPF_M2) $(VMLINUX_H) src/common/events_m2.h
+	@mkdir -p $(BUILD_DIR)
+	$(CLANG) $(BPF_CFLAGS) -c $< -o $@
+
+$(SKEL_H_M2): $(BPF_OBJ_M2)
+	$(BPFTOOL) gen skeleton $< > $@
+
+$(BIN_M2): $(SRC_USER_M2) $(SRC_CORR_M2) $(SRC_CORR) $(SKEL_H) $(SKEL_H_M2) \
+           src/common/events.h src/common/events_m2.h \
+           src/userspace/correlator.h src/userspace/correlator_m2.h
+	$(CC) $(USER_CFLAGS) -Isrc/userspace $(SRC_USER_M2) $(SRC_CORR_M2) $(SRC_CORR) -o $@ $(USER_LDFLAGS)
+
+$(TEST_BIN_M2): $(SRC_TEST_M2) $(SRC_CORR_M2) $(SRC_CORR) \
+                src/userspace/correlator_m2.h src/userspace/correlator.h \
+                src/common/events_m2.h src/common/events.h
+	@mkdir -p $(BUILD_DIR)
+	$(CC) -g -O2 -Wall -Wextra -Werror -Isrc/common -Isrc/userspace $(SRC_TEST_M2) $(SRC_CORR_M2) $(SRC_CORR) -o $@
 
 clean:
 	@find "$(BUILD_DIR)" -mindepth 1 ! -name '.gitkeep' -delete
